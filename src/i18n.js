@@ -4,12 +4,20 @@ import { createContext, useContext } from 'react'
 
 export const languages = ['de', 'en']
 
+// The regional thalis, each with its own page under the weekly specials (data in
+// src/weeklySpecial.js, which must have a thali for each of these ids)
+export const thaliIds = ['kolhapuri', 'goan', 'dakshin', 'nawabi']
+
 // Addresses as in the plan's sitemap. The legal pages exist in German only, so both languages
 // point to the same address.
 export const pages = {
   home: { de: '/', en: '/en/' },
   menu: { de: '/speisekarte/', en: '/en/menu/' },
   weekly: { de: '/thali-der-woche/', en: '/en/weekly-specials/' },
+  // thali-kolhapuri: /thali-der-woche/kolhapuri/ and /en/weekly-specials/kolhapuri/, and so on
+  ...Object.fromEntries(
+    thaliIds.map((id) => [`thali-${id}`, { de: `/thali-der-woche/${id}/`, en: `/en/weekly-specials/${id}/` }]),
+  ),
   catering: { de: '/catering/', en: '/en/catering/' },
   about: { de: '/ueber-uns/', en: '/en/about-us/' },
   journal: { de: '/journal/', en: '/en/journal/' },

@@ -1,5 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
-import { oldPaths, pages } from './i18n.js'
+import { oldPaths, pages, thaliIds } from './i18n.js'
 import Layout from './components/Layout.jsx'
 import Home from './pages/Home.jsx'
 import About from './pages/About.jsx'
@@ -9,6 +9,7 @@ import Catering from './pages/Catering.jsx'
 import Impressum from './pages/Impressum.jsx'
 import Datenschutz from './pages/Datenschutz.jsx'
 import Agb from './pages/Agb.jsx'
+import Thalis from './pages/Thalis.jsx'
 import WeeklySpecials from './pages/WeeklySpecials.jsx'
 import Journal from './pages/Journal.jsx'
 import Allergens from './pages/Allergens.jsx'
@@ -17,7 +18,8 @@ import NotFound from './pages/NotFound.jsx'
 const pageElements = {
   home: <Home />,
   menu: <Menu />,
-  weekly: <WeeklySpecials />,
+  weekly: <Thalis />,
+  ...Object.fromEntries(thaliIds.map((id) => [`thali-${id}`, <WeeklySpecials key={id} id={id} />])),
   catering: <Catering />,
   about: <About />,
   journal: <Journal />,

@@ -368,8 +368,8 @@ a {
 }
 
 /* Phones, tablets and small laptops: the nav, order button and DE / EN fold behind a Menu button
-   (below 1200px the six links would wrap) */
-@media (max-width: 1200px) {
+   (below 1300px the seven links would wrap) */
+@media (max-width: 1300px) {
   .site-header__toggle {
     display: flex;
     align-items: center;
@@ -1180,6 +1180,17 @@ a {
   font: 500 clamp(2.2rem, 4.4vw, 4.2rem) / 1 var(--font-display);
   font-stretch: 125%;
   letter-spacing: -0.04em;
+}
+
+/* The name leads to the thali's page */
+.home-thali__title a {
+  text-decoration: none;
+}
+
+.home-thali__title a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.12em;
 }
 
 .home-thali__region {
@@ -2089,38 +2100,19 @@ a {
   font-weight: 600;
 }
 
-/* Marathi names */
-.ws-page [lang='mr'] {
+/* Names in Marathi or Hindi */
+.ws-page [lang='mr'],
+.ws-page [lang='hi'] {
   color: #8c8780;
   font: 400 clamp(13px, 1vw, 15px) / 1.3 'Nirmala UI', 'Kohinoor Devanagari', 'Noto Sans Devanagari', var(--font-sans);
 }
 
-/* Thali picture: the dishes on a steel plate */
+/* A thali's round photo (ThaliPlate.jsx) */
 .ws-plate {
-  position: relative;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 38% 32%, #fdfdfc, #e7e9ea 50%, #c9cdd0 76%, #aeb4b8);
-  box-shadow:
-    inset 0 0 0 0.6em rgba(255, 255, 255, 0.35),
-    0 18px 40px rgba(41, 33, 30, 0.18);
-}
-
-.ws-plate img {
-  position: absolute;
+  display: block;
+  width: 100%;
   height: auto;
-  transform: translate(-50%, -50%);
-  filter: drop-shadow(0 3px 5px rgba(41, 33, 30, 0.25));
-}
-
-.ws-plate__bowl {
-  width: 27%;
-}
-
-.ws-plate__centre {
-  top: 50%;
-  left: 50%;
-  width: 31%;
+  filter: drop-shadow(0 18px 28px rgba(41, 33, 30, 0.2));
 }
 
 .ws-hero {
@@ -2151,16 +2143,109 @@ a {
   font: 400 clamp(1.1rem, 1.8vw, 1.75rem) / 1.3 var(--font-display);
 }
 
-.ws-hero__elephants {
-  display: block;
-  width: min(26vw, 380px);
-  height: auto;
-  margin-top: clamp(24px, 4vw, 64px);
+/* "← All thalis", and the badge when it's this week's */
+.ws-hero__back {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 1.4em;
+  font: 500 13px / 1 var(--font-display);
+  letter-spacing: 0.02em;
+}
+
+.ws-hero__back a {
+  color: #8c8780;
+  text-decoration: none;
+}
+
+.ws-hero__back a:hover {
+  color: #000;
+}
+
+.ws-hero__badge,
+.thali-card__badge {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--bcc-rust);
+  color: #fff;
+  font: 600 11px / 1 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* The thali photo, with the region's art behind it */
+.ws-hero__visual {
+  position: relative;
+  justify-self: end;
+  width: min(36vw, 520px);
 }
 
 .ws-hero__plate {
-  width: min(36vw, 520px);
-  justify-self: end;
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 18px 28px rgba(41, 33, 30, 0.2));
+}
+
+.ws-hero__art {
+  display: block;
+  height: auto;
+}
+
+/* Below the text */
+.ws-hero__art--kolhapuri {
+  width: min(26vw, 380px);
+  margin-top: clamp(24px, 4vw, 64px);
+}
+
+/* The boat runs off the left edge of the page, as in the design */
+.ws-hero__art--goan {
+  width: min(46vw, 660px);
+  margin: clamp(16px, 3vw, 48px) 0 0 -5vw;
+}
+
+/* Behind the thali: the minarets reach up from the right edge of the page */
+.ws-hero__art--nawabi {
+  position: absolute;
+  top: -14%;
+  right: -5vw;
+  width: auto;
+  height: 140%;
+}
+
+/* For the palm tree beside the Dakshin thali, once it's added (src/thalis/dakshin.js) */
+.ws-hero__art--dakshin {
+  position: absolute;
+  top: -16%;
+  left: -5vw;
+  width: auto;
+  height: 125%;
+}
+
+/* Thali on the left, text on the right */
+.ws-hero--mirror {
+  grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
+}
+
+.ws-hero--mirror .ws-hero__visual {
+  order: -1;
+  justify-self: start;
+}
+
+.ws-hero--mirror .ws-hero__text {
+  text-align: right;
+}
+
+.ws-hero--mirror .ws-hero__back {
+  justify-content: flex-end;
+}
+
+.ws-hero--mirror .ws-hero__intro {
+  margin-left: auto;
 }
 
 /* Did you know? */
@@ -2187,8 +2272,10 @@ a {
 }
 
 .ws-fact__art {
-  width: min(100%, 520px);
+  width: auto;
+  max-width: min(100%, 520px);
   height: auto;
+  max-height: 360px;
   justify-self: center;
 }
 
@@ -2212,16 +2299,32 @@ a {
   stroke-width: 1.3;
 }
 
-/* Under the dishes, so it passes beneath a plate rather than over the food */
-.ws-rickshaw {
+/* The auto-rickshaw, boat, coracle or cycle rickshaw (its width comes from the thali's data).
+   Over the road's dots, under the dish photos (see the layers at .ws-dish). */
+.ws-vehicle {
   position: absolute;
   top: 6%;
   left: 2.2vw;
-  z-index: 1;
-  width: clamp(44px, 6vw, 86px);
+  z-index: 2;
+  width: var(--vehicle-w);
   height: auto;
   filter: drop-shadow(0 6px 8px rgba(41, 33, 30, 0.2));
   will-change: transform;
+}
+
+/* Starting on the right: the vehicle, and the thali photo moves to the left */
+.ws-page--mirror-road .ws-vehicle {
+  right: 2.2vw;
+  left: auto;
+}
+
+.ws-page--mirror-road .ws-thali {
+  grid-template-columns: min(26vw, 380px) minmax(0, 1fr);
+  padding: clamp(40px, 5vw, 80px) 23% clamp(24px, 3vw, 48px) 4vw;
+}
+
+.ws-page--mirror-road .ws-thali__plate {
+  order: -1;
 }
 
 .ws-thali {
@@ -2273,10 +2376,16 @@ a {
   list-style: none;
 }
 
+/* Layers along the road, bottom to top: the road line, the milestones and dots, the vehicle,
+   then the dish photos and texts (so the vehicle drives over the dots but under a plate).
+   The dishes themselves get no z-index, so their dot and photo can sit on different layers. */
 .ws-dish,
 .ws-milestone {
   position: absolute;
-  z-index: 2;
+}
+
+.ws-milestone {
+  z-index: 1;
 }
 
 /* --y is the photo's centre in px of the 1440px-wide design; half a photo is --size × 7.2px */
@@ -2296,18 +2405,25 @@ a {
   height: auto;
 }
 
+/* Square from the start, so the dot (and the road through it) is in place before the picture
+   has loaded */
 .ws-dish__media {
   position: relative;
+  aspect-ratio: 1;
 }
 
 .ws-dish__media img {
+  position: relative;
+  z-index: 3;
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: contain;
 }
 
 .ws-dish__dot {
   position: absolute;
+  z-index: 1;
   top: calc(50% + var(--dot-y) * 100%);
   left: calc(50% + var(--dot-x) * 100%);
   width: 9px;
@@ -2319,6 +2435,7 @@ a {
 
 .ws-dish__text {
   position: absolute;
+  z-index: 3;
   top: 16%;
   width: min(24vw, 340px);
 }
@@ -2359,24 +2476,60 @@ a {
     padding: 40px 20px;
   }
 
-  .ws-hero__elephants {
+  .ws-hero__art--kolhapuri {
     width: 55%;
   }
 
-  .ws-hero__plate {
+  .ws-hero__art--goan {
+    width: calc(100% + 20px);
+    margin-left: -20px;
+  }
+
+  .ws-hero__art--nawabi {
+    right: -20px;
+  }
+
+  .ws-hero__art--dakshin {
+    left: -20px;
+  }
+
+  .ws-hero__visual {
     width: 82%;
     justify-self: center;
   }
 
-  .ws-thali {
+  /* Phones: text first, then the thali, as on the other pages */
+  .ws-hero--mirror .ws-hero__visual {
+    order: 0;
+    justify-self: center;
+  }
+
+  .ws-hero--mirror .ws-hero__text {
+    text-align: left;
+  }
+
+  .ws-hero--mirror .ws-hero__back {
+    justify-content: flex-start;
+  }
+
+  .ws-thali,
+  .ws-page--mirror-road .ws-thali {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 32px;
     padding: 32px 20px 24px 88px;
   }
 
-  .ws-rickshaw {
+  .ws-page--mirror-road .ws-thali__plate {
+    order: 0;
+  }
+
+  /* The road runs down the left edge on phones, for every thali */
+  .ws-vehicle,
+  .ws-page--mirror-road .ws-vehicle {
     top: 32px;
+    right: auto;
     left: 18px;
+    max-width: 56px;
   }
 
   .ws-thali__plate {
@@ -2422,6 +2575,162 @@ a {
     position: static;
     width: auto;
     text-align: left;
+  }
+}
+
+/* Weekly specials overview (Thalis.jsx), after the "Thali's" design: intro with this week's
+   thali, then a card per regional thali */
+.thalis-page {
+  overflow: hidden;
+  background: var(--home-cream);
+  color: #000;
+}
+
+.thalis-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 60fr) minmax(0, 40fr);
+  align-items: center;
+  column-gap: 5vw;
+  padding: clamp(32px, 4vw, 72px) 5vw clamp(40px, 5vw, 80px);
+}
+
+.thalis-hero__title {
+  margin: 0 0 0.6em;
+  font: 500 clamp(2rem, 4vw, 3.6rem) / 1 var(--font-display);
+  font-stretch: 125%;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.thalis-hero__intro {
+  max-width: 32em;
+  margin: 0;
+  color: #8c8780;
+  font: 400 clamp(1.1rem, 1.8vw, 1.75rem) / 1.3 var(--font-display);
+}
+
+.thalis-hero__intro strong {
+  color: #000;
+  font-weight: 600;
+}
+
+.thalis-hero__plate {
+  justify-self: end;
+  width: min(30vw, 420px);
+  color: #8c8780;
+  font: 500 14px / 1.3 var(--font-display);
+  text-align: center;
+  text-decoration: none;
+}
+
+.thalis-hero__caption {
+  display: block;
+  margin-top: 16px;
+}
+
+.thalis-hero__plate:hover .thalis-hero__caption {
+  color: #000;
+}
+
+.thalis-list {
+  padding: 0 5vw clamp(80px, 9vw, 140px);
+}
+
+/* A short rule under the heading, as in the design */
+.thalis-list__title {
+  width: fit-content;
+  margin: 0 0 clamp(32px, 4vw, 64px);
+  padding-bottom: 0.25em;
+  border-bottom: 2px solid var(--bcc-rust);
+  font: 500 clamp(1.5rem, 2.4vw, 2.2rem) / 1.1 var(--font-display);
+  letter-spacing: -0.03em;
+}
+
+.thalis-list__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(48px, 6vw, 96px) clamp(32px, 6vw, 120px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.thali-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.thali-card__plate {
+  width: min(70%, 300px);
+  margin-bottom: 18px;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.thali-card:hover .thali-card__plate {
+  transform: rotate(-6deg) scale(1.03);
+}
+
+.thali-card__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font: 500 clamp(1.4rem, 2.2vw, 2rem) / 1.05 var(--font-display);
+  font-stretch: 112%;
+  letter-spacing: -0.04em;
+}
+
+.thali-card__local {
+  color: #8c8780;
+  font: 400 clamp(13px, 1vw, 15px) / 1.3 'Nirmala UI', 'Kohinoor Devanagari', 'Noto Sans Devanagari', var(--font-sans);
+}
+
+.thali-card__text {
+  max-width: 30em;
+  margin-top: 6px;
+  color: #9a958d;
+  font: 400 clamp(13px, 1vw, 15px) / 1.45 var(--font-display);
+}
+
+.thali-card__more {
+  margin-top: 10px;
+  color: var(--bcc-rust);
+  font: 600 14px / 1 var(--font-display);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thali-card__plate {
+    transition: none;
+  }
+
+  .thali-card:hover .thali-card__plate {
+    transform: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .thalis-hero {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 32px;
+    padding: 40px 20px;
+  }
+
+  .thalis-hero__plate {
+    justify-self: center;
+    width: 78%;
+  }
+
+  .thalis-list {
+    padding: 0 20px 80px;
+  }
+
+  .thalis-list__grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

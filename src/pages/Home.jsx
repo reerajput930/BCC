@@ -177,7 +177,7 @@ function PinIcon() {
 // plan's notes (on phones: photo, then name, dishes and the order button).
 function WeeklyThali() {
   const { t, pathTo } = useT()
-  const { thali, fact, state, dishes, days, price } = weeklySpecial
+  const { id, thali, where, dishes, days, price } = weeklySpecial
   const week = calendarWeek()
 
   return (
@@ -188,11 +188,9 @@ function WeeklyThali() {
       <div className="home-thali__text" data-reveal="right">
         <p className="home-eyebrow">{t({ de: `Diese Woche · KW ${week}`, en: `This week · CW ${week}` })}</p>
         <h2 id="home-thali-title" className="home-thali__title">
-          {thali.name}
+          <Link to={pathTo(`thali-${id}`)}>{thali.name}</Link>
         </h2>
-        <p className="home-thali__region">
-          {fact.place}, {state}
-        </p>
+        <p className="home-thali__region">{t(where)}</p>
         <ul className="home-thali__dishes" aria-label={t({ de: 'Mit dabei', en: 'On the plate' })}>
           {dishes.slice(0, 4).map((dish) => (
             <li key={dish.name}>{dish.name}</li>
@@ -374,7 +372,10 @@ export default function Home() {
           de: 'Farbenfroh, stolz und wie gemacht zum Feiern – genau wie ein festliches Thali.',
           en: 'Colourful, proud and made for celebrations – just like a festive thali.',
         })}
-        link={{ to: pathTo('weekly'), label: t({ de: 'Zum Thali der Woche →', en: 'See this week’s thali →' }) }}
+        link={{
+          to: pathTo(`thali-${weeklySpecial.id}`),
+          label: t({ de: 'Zum Thali der Woche →', en: 'See this week’s thali →' }),
+        }}
       />
     </>
   )

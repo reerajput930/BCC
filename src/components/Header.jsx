@@ -3,8 +3,10 @@ import { Link, NavLink, useLocation } from 'react-router'
 import { useLanguage, useT } from '../i18n.js'
 import LanguageSwitch from './LanguageSwitch.jsx'
 
-// As in the content plan: the logo leads home, then the pages, the order button and DE / EN
+// As in the content plan: the logo leads home, then the pages (Home first, as in the designs),
+// the order button and DE / EN
 const navItems = [
+  { page: 'home', label: { de: 'Start', en: 'Home' } },
   { page: 'menu', label: { de: 'Speisekarte', en: 'Menu' } },
   { page: 'weekly', label: { de: 'Thali der Woche', en: 'Weekly Specials' } },
   { page: 'catering', label: { de: 'Catering', en: 'Catering' } },
@@ -77,7 +79,8 @@ export default function Header() {
     return () => document.removeEventListener('keydown', onKey)
   }, [menuOpen])
 
-  // On Home the header sits transparent over the hero photo; the designed pages have a light bar
+  // On Home the header sits transparent over the hero photo; the designed pages (and each
+  // thali's page) have a light bar
   const variant =
     {
       home: ' site-header--overlay',
@@ -85,7 +88,7 @@ export default function Header() {
       weekly: ' site-header--light',
       contact: ' site-header--light',
       catering: ' site-header--light',
-    }[page] ?? ''
+    }[page] ?? (page?.startsWith('thali-') ? ' site-header--light' : '')
   const states = `${scrolled ? ' is-scrolled' : ''}${hidden && !menuOpen ? ' is-hidden' : ''}${menuOpen ? ' is-menu-open' : ''}`
 
   return (
@@ -114,7 +117,8 @@ export default function Header() {
           <ul className="site-nav">
             {navItems.map((item, i) => (
               <li key={item.page} style={{ '--i': i }}>
-                <NavLink to={pathTo(item.page)} onClick={closeMenu}>
+                {/* end: Home's address starts every other one, so it only counts as current on Home */}
+                <NavLink to={pathTo(item.page)} end={item.page === 'home'} onClick={closeMenu}>
                   {t(item.label)}
                 </NavLink>
               </li>

@@ -96,7 +96,7 @@ function useRoad(road, heading, mirror) {
       const dots = [...journey.querySelectorAll('.ws-dish__dot')].map(centre)
       const last = dots.at(-1)
       // the design's bends and the mirroring, on wide screens where the dishes sit as designed
-      const wide = window.matchMedia('(min-width: 761px)').matches
+      const wide = window.matchMedia('(min-width: 901px)').matches
       const inward = wide && mirror ? -1 : 1
       const bend = ([x, y]) => ({
         x: roadBox.left - box.left + (x / 100) * roadBox.width,

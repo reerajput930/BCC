@@ -45,9 +45,14 @@ function priceRanges(lang) {
 
 export const chatConfig = {
   welcome: {
-    en: 'Hi! 👋 Ask me about our food, hours or catering – in English or German.',
-    de: 'Hallo! 👋 Fragen Sie mich nach Essen, Öffnungszeiten oder Catering – auf Deutsch oder Englisch.',
+    en: 'Hi! 👋 I’m the Beyond Chai & Curry assistant. Tap a topic below or just type what you need, in English or German.',
+    de: 'Hallo! 👋 Ich bin der Assistent von Beyond Chai & Curry. Tippen Sie unten auf ein Thema oder schreiben Sie einfach, was Sie brauchen – auf Deutsch oder Englisch.',
   },
+
+  // The topic buttons the chat starts with (answer ids from below)
+  startButtons: ['weekly', 'food', 'wolt', 'catering', 'complaint', 'hours', 'location', 'human'],
+  // Shown beside "Talk to BCC" during the catering and complaint questions
+  startOver: { en: 'Start over', de: 'Neu starten' },
 
   // Shown as buttons in the website chat and as a numbered menu on WhatsApp
   quickReplies: [
@@ -150,7 +155,7 @@ export const chatConfig = {
     },
     {
       id: 'wolt',
-      label: { en: 'Order', de: 'Bestellen' },
+      label: { en: 'Pickup / delivery', de: 'Abholung / Lieferung' },
       examples: [
         'Can I order online?',
         'Do you deliver?',
@@ -165,14 +170,15 @@ export const chatConfig = {
       ],
       keywords: ['wolt', 'uber', 'order', 'deliver', 'online', 'webshop', 'shop', 'nach hause', 'bestell', 'liefer', 'bring'],
       reply: {
-        en: 'Hungry? 🛵 Order in our web shop and pick it up yourself (15% off), or get it delivered with Wolt or Uber Eats – the app shows whether we deliver to your address, the fee and the minimum order.',
-        de: 'Hunger? 🛵 Bestellen Sie in unserem Webshop und holen Sie selbst ab (15 % Rabatt), oder lassen Sie liefern – über Wolt oder Uber Eats. Die App zeigt Ihnen, ob wir an Ihre Adresse liefern, die Liefergebühr und den Mindestbestellwert.',
+        en: 'Hungry? 🛵 Order online for pickup or delivery. Checkout shows whether we deliver to your address, plus the fee, minimum order and timing.',
+        de: 'Hunger? 🛵 Bestellen Sie online zur Abholung oder Lieferung. Beim Bestellen sehen Sie, ob wir an Ihre Adresse liefern, sowie Gebühr, Mindestbestellwert und Lieferzeit.',
       },
-      link: { label: { en: 'All ways to order', de: 'Alle Bestellwege' }, page: 'contact', hash: '#order' },
+      link: { label: { en: 'Order on Wolt', de: 'Bei Wolt bestellen' }, href: siteInfo.chatOrderUrl },
       related: ['pickup', 'prices'],
     },
     {
-      // TO CONFIRM: guest numbers, notice, deposit and packages, then answer them here
+      // In the website chat this starts the catering questions (src/chatbot/intake.js).
+      // TO CONFIRM: guest numbers, notice, deposit and packages
       id: 'catering',
       label: { en: 'Catering', de: 'Catering' },
       examples: [
@@ -198,7 +204,7 @@ export const chatConfig = {
       // Hands the customer over to our team: the chat shows an "Open WhatsApp" button
       // (siteInfo.whatsapp number + pre-filled message) and the email address as a fallback.
       id: 'human',
-      label: { en: 'Talk to our team', de: 'Mit dem Team sprechen' },
+      label: { en: 'Talk to BCC', de: 'Mit BCC sprechen' },
       handoff: true,
       examples: [
         'Can I talk to a real person?',
@@ -294,10 +300,10 @@ export const chatConfig = {
       keywords: ['pickup', 'pick up', 'collect', 'takeaway', 'take away', 'discount', 'abhol', 'mitnehmen', 'rabatt'],
       // TO CONFIRM: the web shop (from the old website) and the phone are the ways to order for pickup
       reply: {
-        en: `Yes! Order in our web shop or call us on ${phone}, then pick it up at ${street} – you get 15% off when you collect it yourself 🥡`,
-        de: `Ja! Bestellen Sie in unserem Webshop oder telefonisch unter ${phone} und holen Sie in der ${street} ab – bei Selbstabholung bekommen Sie 15 % Rabatt 🥡`,
+        en: `Yes! Order online or call us on ${phone}, then pick it up at ${street} – you get 15% off when you collect it yourself 🥡`,
+        de: `Ja! Bestellen Sie online oder telefonisch unter ${phone} und holen Sie in der ${street} ab – bei Selbstabholung bekommen Sie 15 % Rabatt 🥡`,
       },
-      link: { label: { en: 'Open the web shop', de: 'Zum Webshop' }, href: siteInfo.orderLinks.webshop },
+      link: { label: { en: 'Order on Wolt', de: 'Bei Wolt bestellen' }, href: siteInfo.chatOrderUrl },
       related: ['hours', 'location'],
     },
     {
@@ -322,7 +328,7 @@ export const chatConfig = {
     {
       // TO CONFIRM: what's on this week (the three rotating specials)
       id: 'weekly',
-      label: { en: 'Weekly specials', de: 'Thali der Woche' },
+      label: { en: 'This week’s menu', de: 'Menü der Woche' },
       examples: [
         'What are this week’s specials?',
         'What is the special today?',
@@ -388,18 +394,23 @@ export const chatConfig = {
       handoff: true,
     },
     {
+      // In the website chat this starts the complaint questions (src/chatbot/intake.js).
       // TO CONFIRM: how refunds and complaints are handled
       id: 'complaint',
       label: { en: 'Problem with an order', de: 'Problem mit einer Bestellung' },
       examples: [
         'My order was wrong',
+        'My order is late',
         'I want a refund',
         'The food was cold',
+        'I think the food is spoiled',
+        'I was charged twice',
         'I have a complaint',
         'Meine Bestellung war falsch',
+        'Meine Bestellung ist verspätet',
         'Ich möchte mich beschweren',
       ],
-      keywords: ['refund', 'complain', 'wrong', 'missing', 'beschwer', 'erstatt', 'falsch', 'fehlt'],
+      keywords: ['refund', 'complain', 'wrong', 'missing', 'spoil', 'rotten', 'damaged', 'is late', 'charged twice', 'food poison', 'beschwer', 'erstatt', 'falsch', 'fehlt', 'verdorben', 'verspät', 'beschädigt'],
       reply: {
         en: 'Sorry to hear that! 😔 Please tell our team directly and they’ll sort it out. If you ordered on Wolt or Uber Eats, you can also report it in the app.',
         de: 'Das tut uns leid! 😔 Bitte melden Sie sich direkt bei unserem Team, wir kümmern uns darum. Wenn Sie über Wolt oder Uber Eats bestellt haben, können Sie es auch in der App melden.',

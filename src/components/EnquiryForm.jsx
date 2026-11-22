@@ -2,12 +2,6 @@ import { useState } from 'react'
 import { useT } from '../i18n.js'
 import { siteInfo } from '../siteInfo.js'
 
-// Today as YYYY-MM-DD, so the date picker starts at today
-function today() {
-  const now = new Date()
-  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
-}
-
 const topics = [
   { de: 'Frage zu einer Bestellung', en: 'Question about an order' },
   { de: 'Catering', en: 'Catering' },
@@ -16,7 +10,7 @@ const topics = [
 ]
 
 // The message form on Order & Contact (kind 'contact': with a topic) and Catering (kind 'catering':
-// with the event's date and number of guests). No mail server yet: the message opens in the
+// with the number of guests and the location, as in the design). The message opens in the
 // visitor's email app, ready to send to us.
 // TODO: post it to the server instead once sending email from there is set up.
 export default function EnquiryForm({ kind = 'contact' }) {
@@ -26,16 +20,14 @@ export default function EnquiryForm({ kind = 'contact' }) {
 
   function handleSubmit(event) {
     event.preventDefault()
-    const { name, phone, topic, date, guests, message } = Object.fromEntries(new FormData(event.currentTarget))
+    const { name, phone, topic, guests, location, message } = Object.fromEntries(new FormData(event.currentTarget))
     const subject =
-      kind === 'catering'
-        ? t({ de: `Catering-Anfrage${date ? ` für ${date}` : ''}`, en: `Catering enquiry${date ? ` for ${date}` : ''}` })
-        : `${topic} – ${name}`
+      kind === 'catering' ? t({ de: `Catering-Anfrage von ${name}`, en: `Catering enquiry from ${name}` }) : `${topic} – ${name}`
     const details = [
       `Name: ${name}`,
       phone && `${t({ de: 'Telefon', en: 'Phone' })}: ${phone}`,
-      date && `${t({ de: 'Datum', en: 'Date' })}: ${date}`,
       guests && `${t({ de: 'Personen', en: 'Guests' })}: ${guests}`,
+      location && `${t({ de: 'Ort', en: 'Location' })}: ${location}`,
     ].filter(Boolean)
     const body = [...details, '', message].join('\n')
     window.location.href = `mailto:${siteInfo.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
@@ -68,18 +60,23 @@ export default function EnquiryForm({ kind = 'contact' }) {
       {kind === 'catering' ? (
         <>
           <div className="enquiry-form__field">
-            <label htmlFor={id('date')}>{t({ de: 'Datum der Veranstaltung', en: 'Date of the event' })}</label>
-            <input id={id('date')} name="date" type="date" min={today()} />
-          </div>
-          <div className="enquiry-form__field">
-            <label htmlFor={id('guests')}>{t({ de: 'Personen', en: 'Guests' })}</label>
+            <label htmlFor={id('guests')}>{t({ de: 'Ungefähre Gästezahl', en: 'Approximate guests' })}</label>
             <input
               id={id('guests')}
               name="guests"
               type="number"
               inputMode="numeric"
               min="1"
-              placeholder={t({ de: 'Anzahl der Gäste', en: 'Number of guests' })}
+              placeholder={t({ de: 'Ungefähre Anzahl der Gäste', en: 'Enter the approximate number of guests' })}
+            />
+          </div>
+          <div className="enquiry-form__field">
+            <label htmlFor={id('location')}>{t({ de: 'Ort', en: 'Location' })}</label>
+            <input
+              id={id('location')}
+              name="location"
+              autoComplete="address-level2"
+              placeholder={t({ de: 'Wo findet es statt?', en: 'Enter your location' })}
             />
           </div>
         </>
@@ -95,7 +92,11 @@ export default function EnquiryForm({ kind = 'contact' }) {
       )}
 
       <div className="enquiry-form__field enquiry-form__field--wide">
-        <label htmlFor={id('message')}>{t({ de: 'Nachricht', en: 'Message' })}</label>
+        <label htmlFor={id('message')}>
+          {kind === 'catering'
+            ? t({ de: 'Weitere Wünsche', en: 'Any other preferences' })
+            : t({ de: 'Nachricht', en: 'Message' })}
+        </label>
         <textarea
           id={id('message')}
           name="message"
@@ -103,12 +104,12 @@ export default function EnquiryForm({ kind = 'contact' }) {
           placeholder={
             kind === 'catering'
               ? t({
-                  de: 'Erzähl uns von deiner Veranstaltung: Anlass, Ort, Wünsche …',
-                  en: 'Tell us about your event: the occasion, the place, any wishes…',
+                  de: 'Datum, Anlass, Ernährungswünsche …',
+                  en: 'The date, the occasion, dietary needs…',
                 })
               : t({ de: 'Deine Nachricht an uns …', en: 'Your message to us…' })
           }
-          required
+          required={kind !== 'catering'}
         />
       </div>
       <button type="submit" className="enquiry-form__send">

@@ -4,6 +4,8 @@ import { siteInfo } from '../siteInfo.js'
 import Placeholder from '../components/Placeholder.jsx'
 import kitchenRecipes from '../assets/about/kitchen-recipes.jpg'
 import bananaTree from '../assets/about/banana-tree.png'
+import foundersPhoto from '../assets/about/founders.jpg'
+import foundersPhotoSmall from '../assets/about/founders-800.jpg'
 
 // Laid out after the About Us design. DRAFT texts in both languages, built from what we know about
 // the restaurant: swap in the client's text when it arrives (the content plan has a zigzag
@@ -64,8 +66,8 @@ const roots = {
   ],
 }
 
-// Waiting on the client: the founders' names, photo and story
-const founders = { names: null, photo: null, story: null }
+// Neelam and Ruchika's names and titles are part of the photo. Waiting on the client: their story
+const founders = { story: null }
 
 // The giant letters behind the title: "beyond chai curry", each letter at x/y in % of the hero
 const heroLetters = [
@@ -170,13 +172,19 @@ export default function About() {
         </h2>
         <div className="about-founders__feature" data-reveal="up">
           <div className="about-founders__photo">
-            {founders.photo ? (
-              <img src={founders.photo} alt="" />
-            ) : (
-              <Placeholder>{t({ de: 'Foto der Gründerinnen', en: 'Founders’ photo' })}</Placeholder>
-            )}
+            <img
+              src={foundersPhoto}
+              srcSet={`${foundersPhotoSmall} 800w, ${foundersPhoto} 1544w`}
+              sizes="(max-width: 760px) 100vw, 74vw"
+              width="1544"
+              height="1018"
+              alt={t({
+                de: 'Neelam, Köchin und bekannt für Neelam’s KitchenHouse, und Ruchika, Architektin und Unternehmerin, in ihrer Küche',
+                en: 'Neelam, culinarian known for Neelam’s KitchenHouse, and Ruchika, architect and entrepreneur, in their kitchen',
+              })}
+              loading="lazy"
+            />
           </div>
-          <p className="about-founders__names">{founders.names ?? <Placeholder>{t({ de: 'Namen der Gründerinnen', en: 'Founder names' })}</Placeholder>}</p>
         </div>
         <p className="about-founders__story" data-reveal="up">
           {founders.story ?? <Placeholder>{t({ de: 'Die Geschichte der Gründerinnen', en: 'The founders’ story' })}</Placeholder>}

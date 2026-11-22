@@ -79,16 +79,15 @@ export default function Header() {
     return () => document.removeEventListener('keydown', onKey)
   }, [menuOpen])
 
-  // On Home the header sits transparent over the hero photo; the designed pages (and each
-  // thali's page) have a light bar
-  const variant =
-    {
-      home: ' site-header--overlay',
-      about: ' site-header--light',
-      weekly: ' site-header--light',
-      contact: ' site-header--light',
-      catering: ' site-header--light',
-    }[page] ?? (page?.startsWith('thali-') ? ' site-header--light' : '')
+  // On phones the open menu fills the screen, so the page behind it shouldn't scroll (index.css)
+  useEffect(() => {
+    document.documentElement.classList.toggle('menu-open', menuOpen)
+    return () => document.documentElement.classList.remove('menu-open')
+  }, [menuOpen])
+
+  // On Home and Catering the header sits transparent over the hero photo until you scroll;
+  // everywhere else it's the dark bar, the same colour as the footer
+  const variant = page === 'home' || page === 'catering' ? ' site-header--overlay' : ''
   const states = `${scrolled ? ' is-scrolled' : ''}${hidden && !menuOpen ? ' is-hidden' : ''}${menuOpen ? ' is-menu-open' : ''}`
 
   return (

@@ -5,9 +5,7 @@ import { weeklySpecial } from '../weeklySpecial.js'
 import AboutSection from '../components/AboutSection.jsx'
 import FactSection from '../components/FactSection.jsx'
 import NamasteGreeting from '../components/NamasteGreeting.jsx'
-import Placeholder from '../components/Placeholder.jsx'
 import ReviewsSection from '../components/ReviewsSection.jsx'
-import ThaliPlate from '../components/ThaliPlate.jsx'
 import heroDosa from '../assets/home/hero-dosa-1728.jpg'
 import heroDosaSmall from '../assets/home/hero-dosa-960.jpg'
 import skyline from '../assets/home/skyline.png'
@@ -42,34 +40,59 @@ const hero = {
   },
 }
 
-const namasteLine = {
-  en: 'One country, many ways to say hello – and even more ways to cook.',
-  de: 'Ein Land, viele Arten, Hallo zu sagen – und noch mehr Arten zu kochen.',
-}
-
 const skylineAlt = {
   en: 'Illustrated skyline of Indian landmarks',
   de: 'Illustrierte Skyline indischer Wahrzeichen',
 }
 
-const intro = {
-  statement: {
-    en: 'Regional flavours of India, cooked with care right here in Stuttgart. From timeless family recipes to fresh, local ingredients – it’s a real taste of home.',
-    de: 'Regionale Aromen Indiens, mit Liebe gekocht – mitten in Stuttgart. Von überlieferten Familienrezepten bis zu frischen, regionalen Zutaten: ein echter Geschmack von Zuhause.',
-  },
-  stat: { value: { en: '10,000+', de: '10.000+' }, label: { en: 'thalis cooked', de: 'Thalis gekocht' } },
-  // Stand-in photo until the client sends one for this section
-  photoAlt: {
-    en: 'Family recipes pinned up in the Beyond Chai & Curry kitchen',
-    de: 'Familienrezepte an der Wand der Küche von Beyond Chai & Curry',
-  },
+// The two statements that run over a photo, line by line as in the design (German: DRAFT breaks)
+const weeklyLines = {
+  en: [
+    'Discover A New Taste Of',
+    'India Every Week With Our',
+    'Freshly Prepared Regional',
+    'Thalis, Inspired By Flavours',
+    'From Across The Country.',
+  ],
+  de: [
+    'Entdecke jede Woche einen',
+    'neuen Geschmack Indiens',
+    'mit frisch zubereiteten',
+    'regionalen Thalis, inspiriert',
+    'von Aromen des ganzen Landes.',
+  ],
 }
 
-// Years and photos still to be confirmed by BCC (the full timeline goes on About Us)
+const intro = {
+  lines: {
+    en: [
+      'Regional Flavours Of',
+      'India, Cooked With Care',
+      'Right Here In Stuttgart.',
+      'From Timeless Family',
+      'Recipes To Fresh, Local',
+      'Ingredients – It’s A Real',
+      'Taste Of Home.',
+    ],
+    de: [
+      'Regionale Aromen Indiens,',
+      'mit Liebe gekocht – mitten',
+      'in Stuttgart. Von alten',
+      'Familienrezepten bis zu',
+      'frischen, lokalen Zutaten:',
+      'ein echter Geschmack',
+      'von Zuhause.',
+    ],
+  },
+  stat: { value: { en: '10,000+', de: '10.000+' }, label: { en: 'Thali’s Cooked', de: 'Thalis gekocht' } },
+}
+
+// Years still to be confirmed by BCC: until then each shows the design's placeholder.
+// more: the grey sentence after the text
 const milestones = [
   {
     year: null,
-    title: { en: 'The idea', de: 'Die Idee' },
+    title: { en: 'The Idea', de: 'Die Idee' },
     text: {
       en: 'Two women, one kitchen and a shared longing for the food of home.',
       de: 'Zwei Frauen, eine Küche und die gemeinsame Sehnsucht nach dem Essen von zu Hause.',
@@ -77,11 +100,9 @@ const milestones = [
   },
   {
     year: null,
-    title: { en: 'The first thali', de: 'Das erste Thali' },
-    text: {
-      en: 'One platter, a whole regional meal. It quickly became a Stuttgart favourite.',
-      de: 'Ein Teller, eine ganze regionale Mahlzeit. Schnell ein Stuttgarter Liebling.',
-    },
+    title: { en: 'The First Thali', de: 'Das erste Thali' },
+    text: { en: 'One platter, a whole regional meal.', de: 'Ein Teller, eine ganze regionale Mahlzeit.' },
+    more: { en: 'It quickly became a Stuttgart favourite.', de: 'Schnell ein Stuttgarter Liebling.' },
   },
   {
     year: null,
@@ -116,14 +137,6 @@ const menuTiles = [
     text: { en: 'A sweet ending with a cup of masala chai.', de: 'Ein süßer Abschluss mit einer Tasse Masala Chai.' },
   },
 ]
-
-// Calendar week as used in Germany (ISO 8601)
-function calendarWeek(date = new Date()) {
-  const day = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))
-  day.setUTCDate(day.getUTCDate() + 4 - (day.getUTCDay() || 7))
-  const yearStart = Date.UTC(day.getUTCFullYear(), 0, 1)
-  return Math.ceil(((day - yearStart) / 86400000 + 1) / 7)
-}
 
 const weekdays = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' }
 
@@ -172,46 +185,67 @@ function PinIcon() {
   )
 }
 
-// "This Week's Thali": the weekly special with its dishes, days, price and an order button.
-// The content plan asks the designer for this section; until there's a design it follows the
-// plan's notes (on phones: photo, then name, dishes and the order button).
-function WeeklyThali() {
+// Text that runs over a photo, black beside it and white on it. It's there twice in the same spot:
+// the black copy lies under the photo, the white copy inside the photo, which cuts it off at its edges.
+function OverlapText({ lines, over = false }) {
+  return (
+    <p className={`overlap__text${over ? ' overlap__text--over' : ''}`} aria-hidden={over || undefined}>
+      {lines.map((line) => (
+        <span key={line}>{line} </span>
+      ))}
+    </p>
+  )
+}
+
+function DosaPhoto() {
+  return (
+    <img
+      src={heroDosa}
+      srcSet={`${heroDosaSmall} 960w, ${heroDosa} 1728w`}
+      sizes="(max-width: 760px) 75vw, 54vw"
+      width="1728"
+      height="1100"
+      alt=""
+      loading="lazy"
+    />
+  )
+}
+
+function WeeklySpecials() {
   const { t, pathTo } = useT()
-  const { id, thali, where, dishes, days, price } = weeklySpecial
-  const week = calendarWeek()
+  const lines = t(weeklyLines)
 
   return (
-    <section className="home-thali" aria-labelledby="home-thali-title">
-      <div className="home-thali__plate" data-reveal="left">
-        <ThaliPlate />
-      </div>
-      <div className="home-thali__text" data-reveal="right">
-        <p className="home-eyebrow">{t({ de: `Diese Woche · KW ${week}`, en: `This week · CW ${week}` })}</p>
-        <h2 id="home-thali-title" className="home-thali__title">
-          <Link to={pathTo(`thali-${id}`)}>{thali.name}</Link>
+    <section className="home-overlap" aria-labelledby="home-weekly-title">
+      <div className="overlap overlap--weekly" data-reveal="up">
+        <h2 id="home-weekly-title" className="overlap__heading">
+          {t({ de: 'Thali der Woche', en: 'Weekly Specials' })}
         </h2>
-        <p className="home-thali__region">{t(where)}</p>
-        <ul className="home-thali__dishes" aria-label={t({ de: 'Mit dabei', en: 'On the plate' })}>
-          {dishes.slice(0, 4).map((dish) => (
-            <li key={dish.name}>{dish.name}</li>
-          ))}
-        </ul>
-        <p className="home-thali__about">{t(thali.lead)}</p>
-        <p className="home-thali__meta">
-          {days ? t(days) : <Placeholder>{t({ de: 'Tage', en: 'Days' })}</Placeholder>}
-          {' · '}
-          {price ?? <Placeholder>{t({ de: 'Preis', en: 'Price' })}</Placeholder>}
-        </p>
-        <div className="home-thali__actions">
-          <a className="home-button" href={siteInfo.orderLinks.webshop} target="_blank" rel="noopener noreferrer">
-            {t({ de: 'Dieses Thali bestellen', en: 'Order this thali' })}
-          </a>
-          <Link className="home-more" to={pathTo('weekly')}>
-            {t({ de: 'Alle Thalis ansehen →', en: 'See the full rotation →' })}
-          </Link>
+        <OverlapText lines={lines} />
+        <div className="overlap__photo">
+          <DosaPhoto />
+          <OverlapText lines={lines} over />
         </div>
+        <Link className="overlap__button" to={pathTo('weekly')}>
+          {t({ de: 'Alle Thalis der Woche', en: 'View Special Weekly Thali’s' })} <span aria-hidden="true">→</span>
+        </Link>
       </div>
     </section>
+  )
+}
+
+// A milestone's text. As with OverlapText, one copy under the photo and a white one inside it.
+function MilestoneCaption({ milestone, over = false }) {
+  const { t } = useT()
+  const Title = over ? 'p' : 'h3'
+  return (
+    <div className={`home-timeline__caption${over ? ' home-timeline__caption--over' : ''}`} aria-hidden={over || undefined}>
+      <Title className="home-timeline__title">{t(milestone.title)}</Title>
+      <p className="home-timeline__text">
+        {t(milestone.text)}
+        {milestone.more && <span> {t(milestone.more)}</span>}
+      </p>
+    </div>
   )
 }
 
@@ -234,9 +268,6 @@ export default function Home() {
           fetchPriority="high"
         />
         <div className="hero__content" data-reveal="up">
-          <p className="hero__welcome" lang="hi">
-            आपका स्वागत है
-          </p>
           <p className="hero__title">{t(hero.display)}</p>
           <h1 id="hero-title" className="hero__subline">
             {t(hero.subline)}
@@ -254,47 +285,12 @@ export default function Home() {
       {/* Hello in many Indian languages, over a skyline of landmarks */}
       <section className="namaste" aria-labelledby="namaste-title">
         <NamasteGreeting />
-        <p className="namaste__line" data-reveal="up">{t(namasteLine)}</p>
         <div className="namaste__skyline">
           <img src={skyline} width="1728" height="1372" alt={t(skylineAlt)} />
         </div>
       </section>
 
-      <section className="home-intro" aria-label={t({ de: 'Über unsere Küche', en: 'About our kitchen' })}>
-        <div className="home-intro__text" data-reveal="left">
-          <p className="home-intro__statement">{t(intro.statement)}</p>
-          <p className="home-intro__stat">
-            <strong>{t(intro.stat.value)}</strong> {t(intro.stat.label)}
-          </p>
-        </div>
-        <img
-          className="home-intro__photo"
-          data-reveal="right"
-          src={kitchenRecipes}
-          width="603"
-          height="401"
-          alt={t(intro.photoAlt)}
-        />
-      </section>
-
-      <AboutSection />
-
-      <section className="home-timeline" aria-labelledby="home-timeline-title">
-        <h2 id="home-timeline-title" className="visually-hidden">
-          {t({ de: 'Unsere Geschichte', en: 'Our story' })}
-        </h2>
-        <ol className="home-timeline__list">
-          {milestones.map((milestone, i) => (
-            <li key={i} className="home-timeline__item" data-reveal="up" style={{ '--reveal-delay': `${i * 0.12}s` }}>
-              <p className="home-timeline__year">
-                {milestone.year ?? <Placeholder>{t({ de: 'Jahr', en: 'Year' })}</Placeholder>}
-              </p>
-              <h3 className="home-timeline__title">{t(milestone.title)}</h3>
-              <p className="home-timeline__text">{t(milestone.text)}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <WeeklySpecials />
 
       <section className="home-menu" aria-labelledby="home-menu-title">
         <h2 id="home-menu-title" className="home-menu__title" data-reveal="up">
@@ -319,7 +315,18 @@ export default function Home() {
         </Link>
       </section>
 
-      <WeeklyThali />
+      <section className="home-overlap" aria-label={t({ de: 'Über unsere Küche', en: 'About our kitchen' })}>
+        <div className="overlap overlap--regional" data-reveal="up">
+          <OverlapText lines={t(intro.lines)} />
+          <div className="overlap__photo">
+            <DosaPhoto />
+            <OverlapText lines={t(intro.lines)} over />
+            <p className="overlap__stat">
+              <strong>{t(intro.stat.value)}</strong> <span>{t(intro.stat.label)}</span>
+            </p>
+          </div>
+        </div>
+      </section>
 
       <FactSection
         id="fact-tiger"
@@ -346,7 +353,41 @@ export default function Home() {
         })}
       />
 
-      <ReviewsSection />
+      <AboutSection />
+
+      <section className="home-timeline" aria-labelledby="home-timeline-title">
+        <h2 id="home-timeline-title" className="visually-hidden">
+          {t({ de: 'Unsere Geschichte', en: 'Our story' })}
+        </h2>
+        <div className="home-timeline__stage">
+          {/* The thin curves across the page, each with its dot */}
+          <svg className="home-timeline__lines" viewBox="0 0 304 420" aria-hidden="true" focusable="false">
+            <path d="M0 68C12 56 28 50 43 48C110 42 200 44 304 45" />
+            <path d="M0 188C40 200 120 207 220 210C255 212 285 222 304 236" />
+            <path d="M0 366C12 367 24 367 36 367C120 372 225 382 304 352" />
+            <circle cx="43" cy="48" r="1.5" />
+            <circle cx="220" cy="210" r="1.5" />
+            <circle cx="36" cy="367" r="1.5" />
+          </svg>
+          <ol className="home-timeline__list">
+            {milestones.map((milestone, i) => (
+              <li
+                key={milestone.title.en}
+                className={`home-timeline__item home-timeline__item--${i + 1}`}
+                data-reveal="up"
+                style={{ '--reveal-delay': `${i * 0.12}s` }}
+              >
+                <p className="home-timeline__year">({milestone.year ?? '12_34'})</p>
+                <MilestoneCaption milestone={milestone} />
+                <div className="home-timeline__photo">
+                  <img src={kitchenRecipes} width="603" height="401" alt="" loading="lazy" />
+                  <MilestoneCaption milestone={milestone} over />
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
 
       <FactSection
         id="fact-peacock"
@@ -377,6 +418,8 @@ export default function Home() {
           label: t({ de: 'Zum Thali der Woche →', en: 'See this week’s thali →' }),
         }}
       />
+
+      <ReviewsSection />
     </>
   )
 }

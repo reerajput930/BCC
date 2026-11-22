@@ -11,9 +11,14 @@ import LogoMark from './LogoMark.jsx'
 const TOUCH_LABEL_DELAY_MS = 300
 const TOUCH_LABEL_DURATION_MS = 3000
 
-// The "Talk to our team" button appears after this many messages from the visitor, or straight
-// after a question the bot couldn't answer
-const HUMAN_AFTER_MESSAGES = 2
+// The topic buttons the chat starts with
+const allAnswers = [...chatConfig.quickReplies, ...chatConfig.faqs]
+const startButtons = chatConfig.startButtons.map((id) => allAnswers.find((entry) => entry.id === id))
+// During the catering and complaint questions: a person, or leave
+const intakeButtons = [
+  allAnswers.find((entry) => entry.id === 'human'),
+  { id: 'restart', label: chatConfig.startOver },
+]
 
 const clockTime = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 
@@ -37,8 +42,7 @@ function ReplyLink({ link, onNavigate }) {
 }
 
 // "Talk to our team": button into WhatsApp with our team, email for anyone without WhatsApp
-function Handoff() {
-  const { t } = useT()
+function Handoff({ t }) {
   return (
     <span className="chat-handoff">
       <a className="chat-handoff__whatsapp" href={whatsappUrl()} target="_blank" rel="noopener noreferrer">
@@ -54,15 +58,23 @@ function Handoff() {
 }
 
 export default function ChatWidget() {
-  const { t, lang } = useT()
+  const { lang: pageLang } = useT()
+  // The chat follows the page's language until the visitor writes in or asks for the other one.
+  // Switching DE / EN on the page always wins.
+  const [lang, setChatLang] = useState(pageLang)
+  const [seenPageLang, setSeenPageLang] = useState(pageLang)
+  if (seenPageLang !== pageLang) {
+    setSeenPageLang(pageLang)
+    setChatLang(pageLang)
+  }
+  const t = (texts) => texts[lang]
+  const [inIntake, setInIntake] = useState(false)
   const [open, setOpen] = useState(false)
   const [labelShown, setLabelShown] = useState(false)
   // The welcome is shown in the page's language, also after switching DE / EN
   const [messages, setMessages] = useState(() => [{ id: 0, from: 'bot', welcome: true, time: clockTime() }])
   const [draft, setDraft] = useState('')
   const [waiting, setWaiting] = useState(false)
-  const sentCount = messages.filter((message) => message.from === 'user').length
-  const showHuman = sentCount >= HUMAN_AFTER_MESSAGES || messages.some((message) => message.fallback)
   const nextId = useRef(1)
   // What the last reply was about (language, topic, dishes), sent along with the next message.
   // The bot answers in the page's language until the visitor writes in the other one.
@@ -140,6 +152,27 @@ export default function ChatWidget() {
 
   useEffect(() => () => document.documentElement.classList.remove('chat-open'), [])
 
+  // On phones the window follows the part of the screen the keyboard leaves free, so the message
+  // box stays visible while typing (used by .chat-window in index.css)
+  useEffect(() => {
+    const viewport = window.visualViewport
+    if (!open || !viewport) return
+    const element = windowRef.current
+    const sync = () => {
+      element.style.setProperty('--chat-vh', `${viewport.height}px`)
+      element.style.setProperty('--chat-top', `${viewport.offsetTop}px`)
+    }
+    sync()
+    viewport.addEventListener('resize', sync)
+    viewport.addEventListener('scroll', sync)
+    return () => {
+      viewport.removeEventListener('resize', sync)
+      viewport.removeEventListener('scroll', sync)
+      element.style.removeProperty('--chat-vh')
+      element.style.removeProperty('--chat-top')
+    }
+  }, [open])
+
   // Keep the newest message in view.
   useEffect(() => {
     const body = bodyRef.current
@@ -158,6 +191,8 @@ export default function ChatWidget() {
     try {
       const result = await getReply({ text, quickReply, context: context.current })
       context.current = result.context ?? {}
+      if (result.context?.lang) setChatLang(result.context.lang)
+      setInIntake(Boolean(result.context?.intake))
       // Several answers arrive as separate messages, with a short "typing…" in between
       for (const [i, reply] of result.replies.entries()) {
         if (i > 0) await pause(typingTime(reply.text))
@@ -235,7 +270,7 @@ export default function ChatWidget() {
                     </span>
                     {message.welcome ? t(chatConfig.welcome) : message.text}
                     {message.link && <ReplyLink link={message.link} onNavigate={close} />}
-                    {message.handoff && <Handoff />}
+                    {message.handoff && <Handoff t={t} />}
                     <span className="chat-msg__meta" aria-hidden="true">
                       {message.time}
                       {message.from === 'user' && <ReadTicksIcon />}
@@ -272,10 +307,8 @@ export default function ChatWidget() {
             </div>
 
             <div className="chat-quick" role="group" aria-label={t({ de: 'Themen', en: 'Topics' })}>
-              {chatConfig.quickReplies.map((quickReply) => {
+              {(inIntake ? intakeButtons : startButtons).map((quickReply) => {
                 const human = quickReply.id === 'human'
-                // "Talk to our team" shows once the visitor has given the bot a try
-                if (human && !showHuman) return null
                 return (
                   <button
                     key={quickReply.id}

@@ -1,59 +1,230 @@
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import { useT } from '../i18n.js'
 import { siteInfo } from '../siteInfo.js'
 import EnquiryForm from '../components/EnquiryForm.jsx'
-import Placeholder from '../components/Placeholder.jsx'
+import heroPhoto from '../assets/catering/hero.jpg'
+import corporatePhoto from '../assets/catering/corporate.jpg'
+import privatePhoto from '../assets/catering/private.jpg'
+import eventsPhoto from '../assets/catering/events.jpg'
 
-// Catering, its own page as in the client's content plan ("Events, office lunches and private
-// parties. The whole catering experience plus an enquiry form."). No design or copy yet: it uses
-// the Contact page's look, and the texts are DRAFTS from what the old site says (event and
-// corporate catering). The details below come from the plan's questions for BCC.
-const intro = {
-  lead: { en: 'Indian food for your event.', de: 'Indisches Essen für deine Veranstaltung.' },
-  rest: {
-    en: 'From office lunches to family celebrations: we cook regional Indian dishes for your guests – fresh, home-style and in eco-friendly packaging.',
-    de: 'Vom Büro-Lunch bis zur Familienfeier: Wir kochen regionale indische Gerichte für deine Gäste – frisch, wie zu Hause und umweltfreundlich verpackt.',
-  },
+// Laid out after the Catering design. English as in the design; German is a DRAFT.
+
+function CalendarIcon() {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <path d="M26 39H10a4 4 0 0 1-4-4V13a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v14M6 19h36M15 5v8M33 5v8" />
+      <path d="M36 43s-8-4.7-8-10a4.3 4.3 0 0 1 8-2.2 4.3 4.3 0 0 1 8 2.2c0 5.3-8 10-8 10Z" />
+    </svg>
+  )
 }
+
+function PeopleIcon() {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <circle cx="13" cy="10" r="5" />
+      <circle cx="35" cy="10" r="5" />
+      <circle cx="24" cy="26" r="6" />
+      <path d="M4 26c0-5 4-8 9-8 2 0 4 .5 5.500 1.500M44 26c0-5-4-8-9-8-2 0-4 .5-5.500 1.500M12 44c0-6.500 5-10 12-10s12 3.500 12 10" />
+    </svg>
+  )
+}
+
+function PotIcon() {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <path d="M9 24h30v15a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4V24ZM5 18l38-8M22 13l-1-5 6-1 1 5" />
+    </svg>
+  )
+}
+
+function ClipboardIcon() {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <path d="M16 9h-4a4 4 0 0 0-4 4v27a4 4 0 0 0 4 4h24a4 4 0 0 0 4-4V13a4 4 0 0 0-4-4h-4" />
+      <path d="M18 5h12a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM16 28l6 6 11-12" />
+    </svg>
+  )
+}
+
+function ArrowIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <path d="M4 12 12 4M5.500 4H12v6.500" />
+    </svg>
+  )
+}
+
+const curation = [
+  {
+    Icon: CalendarIcon,
+    title: { en: 'The occasion', de: 'Der Anlass' },
+    text: {
+      en: 'Understanding the purpose and nature of your gathering.',
+      de: 'Wir lernen den Zweck und den Charakter deiner Feier kennen.',
+    },
+  },
+  {
+    Icon: PeopleIcon,
+    title: { en: 'The people', de: 'Die Menschen' },
+    text: {
+      en: 'Considering your guests, preferences and dietary needs.',
+      de: 'Wir denken an deine Gäste, ihre Vorlieben und Ernährungsbedürfnisse.',
+    },
+  },
+  {
+    Icon: PotIcon,
+    title: { en: 'The food ideas', de: 'Die Essensideen' },
+    text: {
+      en: 'Exploring dishes, flavors and thoughtful combinations.',
+      de: 'Wir entdecken Gerichte, Aromen und durchdachte Kombinationen.',
+    },
+  },
+  {
+    Icon: ClipboardIcon,
+    title: { en: 'The curated menu', de: 'Das kuratierte Menü' },
+    text: {
+      en: 'Bringing it all together around serving style and budget.',
+      de: 'Wir bringen alles zusammen, passend zu Servierart und Budget.',
+    },
+  },
+]
 
 const occasions = [
   {
-    title: { en: 'Office lunches', de: 'Büro-Lunch' },
+    photo: corporatePhoto,
+    width: 1540,
+    height: 872,
+    wide: true,
+    title: { en: 'Corporate & Business', de: 'Firmen & Business' },
     text: {
-      en: 'Thalis, biryani and curries for your team, delivered to the office.',
-      de: 'Thalis, Biryani und Currys für dein Team, geliefert ins Büro.',
+      en: 'Team Lunches, Meetings, Workshops, Office Celebrations And Client Events',
+      de: 'Team-Lunches, Meetings, Workshops, Büro-Feiern und Kundenevents',
     },
   },
   {
-    title: { en: 'Events', de: 'Events' },
+    photo: privatePhoto,
+    width: 754,
+    height: 472,
+    title: { en: 'Private gatherings', de: 'Private Feiern' },
+    text: { en: 'Birthdays, Family Occasions And Festive Tables', de: 'Geburtstage, Familienfeste und festliche Tafeln' },
+  },
+  {
+    photo: eventsPhoto,
+    width: 754,
+    height: 472,
+    title: { en: 'Events & shared experiences', de: 'Events & gemeinsame Erlebnisse' },
+    text: { en: 'Cultural, Community And Themed Gatherings', de: 'Kulturelle, gemeinschaftliche und thematische Treffen' },
+  },
+]
+
+// Each leads to the page that already shows that food
+const culinary = [
+  { title: { en: 'Southern Kitchens', de: 'Küchen des Südens' }, page: 'thali-dakshin' },
+  { title: { en: 'Maharashtrian Favorite', de: 'Favoriten aus Maharashtra' }, page: 'thali-kolhapuri' },
+  { title: { en: 'Nawabi Influences', de: 'Nawabi-Einflüsse' }, page: 'thali-nawabi' },
+  { title: { en: 'Street Food', de: 'Streetfood' }, page: 'menu' },
+  { title: { en: 'Festive Sweets', de: 'Festliche Süßspeisen' }, page: 'menu' },
+]
+
+const processSteps = [
+  {
+    title: { en: '01. Tell us about your gathering', de: '01. Erzähl uns von deiner Feier' },
     text: {
-      en: 'Indian food for company events, conferences and celebrations.',
-      de: 'Indisches Essen für Firmenfeiern, Konferenzen und Feste.',
+      en: 'Share the date, occasion, approximate number of guests and your initial ideas.',
+      de: 'Teile Datum, Anlass, ungefähre Gästezahl und deine ersten Ideen mit uns.',
     },
   },
   {
-    title: { en: 'Private parties', de: 'Private Feiern' },
+    title: { en: '02. We Curate Your Menu', de: '02. Wir stellen dein Menü zusammen' },
     text: {
-      en: 'Birthdays, family gatherings and festivals like Diwali.',
-      de: 'Geburtstage, Familienfeste und Feste wie Diwali.',
+      en: 'Together We Explore Flavours, Dietary Preferences, Serving Formats And Budget.',
+      de: 'Gemeinsam besprechen wir Aromen, Ernährungswünsche, Servierformen und Budget.',
+    },
+  },
+  {
+    title: { en: '03. Receive Your Personal Proposal', de: '03. Du erhältst dein persönliches Angebot' },
+    text: {
+      en: 'A Tailored Menu With Quantities, Pricing And Agreed Service Arrangements.',
+      de: 'Ein maßgeschneidertes Menü mit Mengen, Preisen und abgestimmtem Service.',
+    },
+  },
+  {
+    title: { en: '04. We Take Care Of The Food', de: '04. Wir kümmern uns um das Essen' },
+    text: {
+      en: 'Our Kitchen Prepares Your Selection With The Care And Quality That Define BCC.',
+      de: 'Unsere Küche bereitet deine Auswahl mit der Sorgfalt und Qualität zu, die BCC ausmachen.',
     },
   },
 ]
 
-// TO CONFIRM with the client: each shows a placeholder until filled in
-const details = [
-  { label: { en: 'Minimum order', de: 'Mindestbestellung' }, value: null },
-  { label: { en: 'Notice needed', de: 'Vorlaufzeit' }, value: null },
-  { label: { en: 'Service area', de: 'Liefergebiet' }, value: null },
-  { label: { en: 'Setup or drop-off', de: 'Aufbau oder Lieferung' }, value: null },
-  { label: { en: 'Price per person', de: 'Preis pro Person' }, value: null },
-]
+// How far apart the steps sit on the circle
+const STEP_ANGLE = (50 * Math.PI) / 180
+// Where the circle is used; the same condition is in index.css
+const WHEEL_SCREEN = '(min-width: 761px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)'
+
+// While the section is pinned, scrolling turns the steps around the circle: the current one sits
+// at its left edge, large and dark; the ones before and after are smaller and faded. On phones,
+// short screens and with reduced motion the CSS shows a plain list instead.
+function useCurationWheel(count) {
+  const sectionRef = useRef(null)
+  const itemRefs = useRef([])
+  const updateRef = useRef(() => {})
+
+  useLayoutEffect(() => {
+    const section = sectionRef.current
+    const wheel = window.matchMedia(WHEEL_SCREEN)
+    updateRef.current = () => {
+      if (!wheel.matches) return
+      const { top, height } = section.getBoundingClientRect()
+      const travel = Math.max(1, height - window.innerHeight)
+      const progress = Math.min(1, Math.max(0, -top / travel)) * (count - 1)
+      itemRefs.current.forEach((item, i) => {
+        const offset = i - progress
+        const distance = Math.abs(offset)
+        const angle = Math.PI - offset * STEP_ANGLE
+        const fade = distance <= 1 ? 1 - 0.68 * distance : Math.max(0, (0.32 * (1.6 - distance)) / 0.6)
+        item.style.setProperty('--x', Math.cos(angle).toFixed(4))
+        item.style.setProperty('--y', Math.sin(angle).toFixed(4))
+        item.style.setProperty('--scale', (1 - 0.36 * Math.min(distance, 1)).toFixed(3))
+        item.style.setProperty('--fade', fade.toFixed(3))
+        item.style.setProperty('--number', Math.max(0, 1 - distance * 2.2).toFixed(3))
+      })
+    }
+    updateRef.current()
+  }, [count])
+
+  useEffect(() => {
+    let frame = 0
+    const schedule = () => {
+      if (!frame) {
+        frame = requestAnimationFrame(() => {
+          frame = 0
+          updateRef.current()
+        })
+      }
+    }
+    const wheel = window.matchMedia(WHEEL_SCREEN)
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    wheel.addEventListener('change', schedule)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      wheel.removeEventListener('change', schedule)
+    }
+  }, [])
+
+  return [sectionRef, itemRefs]
+}
 
 export default function Catering() {
   const { t, pathTo } = useT()
+  const [wheelRef, wheelItems] = useCurationWheel(curation.length)
 
   return (
-    <div className="contact-page">
+    <div className="catering-page">
       {/* DRAFT SEO texts, after the plan's search targets */}
       <title>{`${t({ de: 'Indisches Catering in Stuttgart', en: 'Indian Catering in Stuttgart' })} · ${siteInfo.name}`}</title>
       <meta
@@ -64,48 +235,114 @@ export default function Catering() {
         })}
       />
 
-      <section className="contact-hero" aria-labelledby="catering-title">
-        <h1 id="catering-title" className="contact-hero__title" data-reveal="left">
-          Catering
-        </h1>
-        <div className="contact-hero__aside" data-reveal="right">
-          <p className="contact-hero__intro">
-            <strong>{t(intro.lead)}</strong> {t(intro.rest)}
-          </p>
-          <nav className="contact-hero__crumbs" aria-label={t({ de: 'Brotkrümelnavigation', en: 'Breadcrumb' })}>
-            <Link to={pathTo('home')}>{t({ de: 'Startseite', en: 'Home' })}</Link> /{' '}
-            <span aria-current="page">Catering</span>
-          </nav>
+      <section className="cat-hero" aria-labelledby="catering-title">
+        <img src={heroPhoto} width="1728" height="1086" alt="" fetchPriority="high" />
+        <div className="cat-hero__content" data-reveal="up">
+          <h1 id="catering-title">
+            {t({ de: 'Jede Feier hat eine Geschichte.', en: 'Every gathering has a story.' })}
+            <br />
+            {t({ de: 'Lass das Essen sie erzählen.', en: 'Let the food tell it.' })}
+          </h1>
+          <a className="cat-hero__button" href="#enquiry">
+            {t({ de: 'Erzähl uns von deinem Event', en: 'Tell us about your event' })}
+          </a>
         </div>
       </section>
 
-      <ul className="catering-offer" aria-label={t({ de: 'Wofür wir kochen', en: 'What we cater for' })}>
-        {occasions.map((occasion, i) => (
-          <li key={occasion.title.en} data-reveal="up" style={{ '--reveal-delay': `${i * 0.1}s` }}>
-            <h3>{t(occasion.title)}</h3>
-            <p>{t(occasion.text)}</p>
-          </li>
-        ))}
-      </ul>
-
-      <section className="catering-details" aria-labelledby="catering-details-title" data-reveal="up">
-        <h2 id="catering-details-title" className="contact-label">
-          {t({ de: 'Gut zu wissen', en: 'Good to know' })}
-        </h2>
-        <dl className="catering-details__list">
-          {details.map((detail) => (
-            <div key={detail.label.en}>
-              <dt>{t(detail.label)}</dt>
-              <dd>{detail.value ? t(detail.value) : <Placeholder>{t(detail.label)}</Placeholder>}</dd>
-            </div>
-          ))}
-        </dl>
+      <section ref={wheelRef} className="cat-curation" aria-labelledby="cat-curation-title">
+        <div className="cat-curation__sticky">
+          <header className="cat-curation__head">
+            <p className="cat-eyebrow">{t({ de: 'Die Kunst der Auswahl', en: 'The Art Of Curation' })}</p>
+            <h2 id="cat-curation-title" className="cat-title cat-title--small">
+              {t({ de: 'In jedem Menü steckt ein wenig Gedanke.', en: 'A Little Thought Goes Into Every Menu.' })}
+            </h2>
+          </header>
+          <div className="cat-wheel">
+            <span className="cat-wheel__circle" aria-hidden="true" />
+            <ol className="cat-wheel__items">
+              {curation.map(({ Icon, title, text }, i) => (
+                <li
+                  key={title.en}
+                  className="cat-wheel__item"
+                  ref={(element) => {
+                    wheelItems.current[i] = element
+                  }}
+                >
+                  <span className="cat-wheel__dot" aria-hidden="true" />
+                  <div className="cat-wheel__label">
+                    <div className="cat-wheel__text">
+                      <h3>{t(title)}</h3>
+                      <p>{t(text)}</p>
+                    </div>
+                    <span className="cat-wheel__icon">
+                      <Icon />
+                    </span>
+                    <span className="cat-wheel__number" aria-hidden="true">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
       </section>
 
-      <section id="enquiry" className="contact-form" aria-labelledby="catering-form-title">
-        <h2 id="catering-form-title" className="contact-order__title">
-          {t({ de: 'Catering anfragen', en: 'Send an enquiry' })}
+      <section className="cat-occasions" aria-label={t({ de: 'Wofür wir kochen', en: 'What we cater for' })}>
+        {occasions.map(({ photo, width, height, wide, title, text }) => (
+          <article key={title.en} className={`cat-occasion${wide ? ' cat-occasion--wide' : ''}`} data-reveal="up">
+            <img src={photo} width={width} height={height} alt="" loading="lazy" />
+            <div className="cat-occasion__text">
+              <h2>{t(title)}</h2>
+              <p>{t(text)}</p>
+              {/* No detail pages yet, so this leads to the enquiry form */}
+              <a href="#enquiry">
+                {t({ de: 'Mehr erfahren', en: 'View More Details' })} <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <section className="cat-culinary" aria-labelledby="cat-culinary-title">
+        <p className="cat-eyebrow" data-reveal="up">{t({ de: 'Kulinarische Möglichkeiten', en: 'The Culinary Possibilities' })}</p>
+        <h2 id="cat-culinary-title" className="cat-title" data-reveal="up">
+          {t({ de: 'Mehr als die normale Karte.', en: 'Beyond The Regular Menu.' })}
         </h2>
+        <p className="cat-culinary__intro" data-reveal="up">
+          {t({
+            de: 'Unser Essen geht weit über die normale BCC-Karte hinaus.',
+            en: 'Our Food Goes Well Beyond The Regular BCC Menu.',
+          })}
+        </p>
+        <ul className="cat-culinary__list">
+          {culinary.map(({ title, page }) => (
+            <li key={title.en}>
+              <Link to={pathTo(page)}>
+                {t(title)}
+                <ArrowIcon />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="cat-process" aria-labelledby="cat-process-title">
+        <h2 id="cat-process-title" data-reveal="up">
+          {t({ de: 'Vom Gespräch auf den Tisch', en: 'From Conversation To Table' })}
+        </h2>
+        <ol className="cat-stairs">
+          {processSteps.map(({ title, text }, i) => (
+            <li key={title.en} style={{ '--i': i, '--reveal-delay': `${i * 0.12}s` }} data-reveal="up">
+              <h3>{t(title)}</h3>
+              <p>{t(text)}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="enquiry" className="cat-form" aria-labelledby="catering-form-title">
+        <h2 id="catering-form-title">{t({ de: 'Erzähl uns, was du planst.', en: 'Tell Us What You Are Planning.' })}</h2>
         <div data-reveal="up">
           <EnquiryForm kind="catering" />
         </div>

@@ -221,6 +221,7 @@ function entryReply(entry, lang) {
   let text = typeof entry.reply === 'function' ? entry.reply(lang) : pick(entry.reply[lang])
   if (entry.id === 'hours') text = [openNowLine(lang), text, closureNotice(lang)].filter(Boolean).join('\n\n')
   return {
+    topic: entry.id,
     text,
     link: linkFor(entry.link, lang),
     handoff: entry.handoff || undefined,

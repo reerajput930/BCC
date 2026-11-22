@@ -58,6 +58,8 @@ export const siteInfo = {
     wolt:'https://wolt.com/de/deu/stuttgart/restaurant/beyond-chai-and-curry',
     uberEats: 'https://www.ubereats.com/de/store/beyond-chai-and-curry/eY_VoW9gSs2Ejc7Q9Xc1ew',
   },
+  // DEMO: the chat bot's order button opens Wolt's homepage until the client confirms the real link
+  chatOrderUrl: 'https://wolt.com/',
   // TO CONFIRM: link to all Google reviews (null: the "read all reviews" line shows without a link)
   googleReviews: null,
 }

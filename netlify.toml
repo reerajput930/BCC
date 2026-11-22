@@ -1,8 +1,13 @@
 # Netlify builds the site and serves it. The website chat answers in the visitor's browser
-# (src/chatbot/), so it needs no server; server/ is only for the optional WhatsApp bot.
+# (src/chatbot/); netlify/functions/chat-lead.js emails its catering requests and complaints
+# (settings: .env.example). server/ is only for the optional WhatsApp bot.
 [build]
   command = "npm run build"
   publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
 
 [build.environment]
   NODE_VERSION = "22"

@@ -17,8 +17,8 @@ const intro = {
     de: 'Beyond Chai & Curry ist eine indische Küche in Stuttgart-Vaihingen – von Frauen gemacht, in Tradition verwurzelt.',
   },
   rest: {
-    en: 'We cook the dishes we grew up with – from Goa, from the South and from the royal kitchens of the North – fresh every day. So far we have served more than 10,000 thalis.',
-    de: 'Wir kochen die Gerichte, mit denen wir aufgewachsen sind – aus Goa, aus dem Süden und aus den königlichen Küchen des Nordens –, jeden Tag frisch. Mehr als 10.000 Thalis haben wir schon serviert.',
+    en: 'We cook the dishes we grew up with – from Goa, from the South and from the royal kitchens of the North – fresh every day. So far we have served more than 12,000 meals.',
+    de: 'Wir kochen die Gerichte, mit denen wir aufgewachsen sind – aus Goa, aus dem Süden und aus den königlichen Küchen des Nordens –, jeden Tag frisch. Mehr als 12.000 Mahlzeiten haben wir schon serviert.',
   },
 }
 

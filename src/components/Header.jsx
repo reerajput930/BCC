@@ -9,7 +9,7 @@ import logo from '../assets/logo/logo.png'
 const navItems = [
   { page: 'home', label: { de: 'Start', en: 'Home' } },
   { page: 'menu', label: { de: 'Speisekarte', en: 'Menu' } },
-  { page: 'weekly', label: { de: 'Thali der Woche', en: 'Weekly Specials' } },
+  { page: 'weekly', label: { de: 'Thali-Erlebnis', en: 'Thali Experience' } },
   { page: 'catering', label: { de: 'Catering', en: 'Catering' } },
   { page: 'about', label: { de: 'Über uns', en: 'About us' } },
   { page: 'journal', label: { de: 'Journal', en: 'Journal' } },

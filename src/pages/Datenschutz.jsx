@@ -1,14 +1,6 @@
-import { siteInfo } from '../siteInfo.js'
-import Placeholder from '../components/Placeholder.jsx'
+import LegalPage from '../components/LegalPage.jsx'
+import { privacy } from '../legal/privacy.js'
 
 export default function Datenschutz() {
-  return (
-    <div className="container page">
-      <title>{`Datenschutz · ${siteInfo.name}`}</title>
-      <h1>Datenschutzerklärung</h1>
-      <p>
-        <Placeholder>Datenschutz text</Placeholder>
-      </p>
-    </div>
-  )
+  return <LegalPage content={privacy} />
 }

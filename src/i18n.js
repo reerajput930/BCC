@@ -8,8 +8,7 @@ export const languages = ['de', 'en']
 // src/weeklySpecial.js, which must have a thali for each of these ids)
 export const thaliIds = ['kolhapuri', 'goan', 'dakshin', 'nawabi']
 
-// Addresses as in the plan's sitemap. The legal pages exist in German only, so both languages
-// point to the same address.
+// Addresses as in the plan's sitemap
 export const pages = {
   home: { de: '/', en: '/en/' },
   menu: { de: '/speisekarte/', en: '/en/menu/' },
@@ -23,9 +22,9 @@ export const pages = {
   journal: { de: '/journal/', en: '/en/journal/' },
   contact: { de: '/bestellen-kontakt/', en: '/en/order-contact/' },
   allergens: { de: '/allergene/', en: '/en/allergens/' },
-  impressum: { de: '/impressum/', en: '/impressum/' },
-  datenschutz: { de: '/datenschutz/', en: '/datenschutz/' },
-  agb: { de: '/agb/', en: '/agb/' },
+  impressum: { de: '/impressum/', en: '/en/legal-notice/' },
+  datenschutz: { de: '/datenschutz/', en: '/en/privacy-policy/' },
+  agb: { de: '/agb/', en: '/en/terms/' },
 }
 
 // Addresses the site used before it had two languages, so old links still work

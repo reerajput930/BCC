@@ -9,6 +9,11 @@ import NamasteGreeting from '../components/NamasteGreeting.jsx'
 import ReviewsSection from '../components/ReviewsSection.jsx'
 import heroDosa from '../assets/home/hero-dosa-1728.jpg'
 import heroDosaSmall from '../assets/home/hero-dosa-960.jpg'
+import menuThali from '../assets/menu/thali.jpg'
+import menuBiryani from '../assets/menu/biryani.jpg'
+import menuCurry from '../assets/menu/curry.jpg'
+import menuBread from '../assets/menu/bread.jpg'
+import menuSweet from '../assets/menu/sweet.jpg'
 import skyline from '../assets/home/skyline.png'
 import skylineSmall from '../assets/home/skyline-900.webp'
 import skylineMedium from '../assets/home/skyline-1728.webp'
@@ -88,7 +93,7 @@ const intro = {
       'von Zuhause.',
     ],
   },
-  stat: { value: { en: '10,000+', de: '10.000+' }, label: { en: 'Thali’s Cooked', de: 'Thalis gekocht' } },
+  stat: { value: { en: '12,000+', de: '12.000+' }, label: { en: 'Meals Served', de: 'Mahlzeiten serviert' } },
 }
 
 // Years still to be confirmed by BCC: until then each shows the design's placeholder.
@@ -110,7 +115,7 @@ const milestones = [
   },
   {
     year: null,
-    title: { en: '10,000+ thalis', de: '10.000+ Thalis' },
+    title: { en: '12,000+ Meals Served', de: '12.000+ Mahlzeiten serviert' },
     text: {
       en: 'Weekly regional thalis, Friday Finds, catering and our own web shop.',
       de: 'Wöchentliche Regional-Thalis, Friday Finds, Catering und unser eigener Webshop.',
@@ -122,22 +127,27 @@ const milestones = [
 const menuTiles = [
   {
     title: { en: 'Thali’s', de: 'Thalis' },
+    image: menuThali,
     text: { en: 'A full regional meal on one plate.', de: 'Eine ganze regionale Mahlzeit auf einem Teller.' },
   },
   {
     title: { en: 'Biryani', de: 'Biryani' },
+    image: menuBiryani,
     text: { en: 'Slow-cooked, layered, fragrant.', de: 'Langsam gegart, geschichtet, duftend.' },
   },
   {
     title: { en: 'Curries', de: 'Currys' },
+    image: menuCurry,
     text: { en: 'Paneer, dal and more, the way it’s cooked at home.', de: 'Paneer, Dal und mehr – so wie zu Hause gekocht.' },
   },
   {
     title: { en: 'Breads & Snacks', de: 'Brot & Snacks' },
+    image: menuBread,
     text: { en: 'Fresh chapatis and street-food favourites.', de: 'Frische Chapatis und Streetfood-Klassiker.' },
   },
   {
     title: { en: 'Sweets & Chai', de: 'Süßes & Chai' },
+    image: menuSweet,
     text: { en: 'A sweet ending with a cup of masala chai.', de: 'Ein süßer Abschluss mit einer Tasse Masala Chai.' },
   },
 ]
@@ -438,7 +448,7 @@ export default function Home() {
           {t({ de: 'Speisekarte', en: 'Menu' })}
         </h2>
         <p className="home-menu__intro" data-reveal="up">{t({ de: 'Fünf Wege, Indien zu schmecken.', en: 'Five ways to taste India.' })}</p>
-        {/* As in the design: a tall picture per category (grey until the client's photos arrive)
+        {/* As in the design: a tall picture per category
             with its name on it, then a line and an arrow; each card leads to the menu */}
         <ul className="home-menu__tiles">
           {menuTiles.map((tile, i) => (
@@ -450,7 +460,7 @@ export default function Home() {
             >
               <Link className="home-menu__card" to={pathTo('menu')}>
                 <span className="home-menu__photo">
-                  {tile.image && <img src={tile.image} alt="" loading="lazy" />}
+                  <img src={tile.image} width="640" height="887" alt="" loading="lazy" />
                   <h3 className="home-menu__name">{t(tile.title)}</h3>
                 </span>
                 <span className="home-menu__about">

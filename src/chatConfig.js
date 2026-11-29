@@ -429,8 +429,8 @@ export const chatConfig = {
       ],
       keywords: ['about', 'story', 'über', 'geschichte'],
       reply: {
-        en: 'We do not just serve food – we serve culture! ✨ Beyond Chai & Curry brings regional Indian cooking to Stuttgart-Vaihingen, and we’ve served more than 10,000 thalis so far.',
-        de: 'Wir servieren nicht nur Essen – wir servieren Kultur! ✨ Beyond Chai & Curry bringt regionale indische Küche nach Stuttgart-Vaihingen – mehr als 10.000 Thalis haben wir schon serviert.',
+        en: 'We do not just serve food – we serve culture! ✨ Beyond Chai & Curry brings regional Indian cooking to Stuttgart-Vaihingen, and we’ve served more than 12,000 meals so far.',
+        de: 'Wir servieren nicht nur Essen – wir servieren Kultur! ✨ Beyond Chai & Curry bringt regionale indische Küche nach Stuttgart-Vaihingen – mehr als 12.000 Mahlzeiten haben wir schon serviert.',
       },
       link: { label: { en: 'Our story', de: 'Unsere Geschichte' }, page: 'about' },
       related: ['food'],

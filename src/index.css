@@ -1775,7 +1775,7 @@ a {
   }
 }
 
-/* Menu, after the design: five tall pictures (grey until the client's photos arrive) with the
+/* Menu, after the design: five tall pictures with the
    category's name on them, a line and an arrow under each, "View Full Menu" at the bottom right.
    Sizes from the design at 1728px wide. */
 .home-menu {
@@ -1843,8 +1843,17 @@ a {
   transform: scale(1.04);
 }
 
+/* A soft shade under the name, so it reads on light photos too */
+.home-menu__photo::after {
+  content: '';
+  position: absolute;
+  inset: 60% 0 0;
+  background: linear-gradient(to top, rgba(20, 14, 10, 0.66), transparent);
+}
+
 .home-menu__name {
   position: relative;
+  z-index: 1;
   margin: 0;
   padding: 0 0.45em 0.6em;
   color: #fff;
@@ -3177,6 +3186,10 @@ a {
     justify-content: flex-start;
   }
 
+  .ws-hero--mirror .ws-hero__intro {
+    margin-left: 0;
+  }
+
   .ws-thali,
   .ws-page--mirror-road .ws-thali {
     grid-template-columns: minmax(0, 1fr);
@@ -3505,53 +3518,6 @@ a {
 .footer-instagram {
   margin-top: 17px;
   line-height: 30px;
-}
-
-.newsletter {
-  display: flex;
-  gap: 10px;
-  margin-top: 20px;
-}
-
-.newsletter input {
-  flex: 1;
-  min-width: 0;
-  height: 56px;
-  padding: 0 20px 3px;
-  border: 1px solid rgba(250, 247, 240, 0.22);
-  border-radius: 999px;
-  background: rgba(250, 247, 240, 0.055);
-  background-clip: padding-box;
-  color: var(--bcc-cream);
-  font: 17px var(--font-body);
-}
-
-.newsletter input::placeholder {
-  color: rgba(250, 247, 240, 0.45);
-  opacity: 1;
-}
-
-.newsletter input:focus-visible {
-  outline: none;
-  border-color: rgba(250, 247, 240, 0.55);
-}
-
-.newsletter button {
-  flex: none;
-  height: 56px;
-  padding: 0 21.5px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--bcc-rust);
-  box-shadow: 0 8px 18px -8px rgba(149, 80, 63, 0.3);
-  color: var(--bcc-cream);
-  font: 700 15.5px var(--font-body);
-  cursor: pointer;
-  transition: background-color 0.15s;
-}
-
-.newsletter button:hover {
-  background: #a65b48;
 }
 
 .site-footer__bottom {
@@ -6132,22 +6098,6 @@ img.review-card__avatar {
     line-height: 24px;
   }
 
-  .newsletter {
-    margin-top: 16px;
-  }
-
-  .newsletter input {
-    height: 48px;
-    padding: 0 18px 2px;
-    font-size: 16px;
-  }
-
-  .newsletter button {
-    height: 48px;
-    padding: 0 20px;
-    font-size: 15px;
-  }
-
   .site-footer__bottom {
     margin-top: 80px;
     font-size: 14px;
@@ -6251,5 +6201,67 @@ img.review-card__avatar {
   .thali-card__badge,
   .ws-hero__badge {
     font-size: 12px;
+  }
+}
+
+/* Impressum, Datenschutz and AGB: a narrow, easy-to-read column (LegalPage.jsx) */
+.legal {
+  max-width: 760px;
+  padding-top: clamp(40px, 6vw, 80px);
+  padding-bottom: clamp(56px, 8vw, 112px);
+  overflow-wrap: break-word;
+}
+
+.legal h1 {
+  margin: 0 0 1em;
+  font: 500 clamp(1.6rem, 5vw, 2.6rem) / 1.15 var(--font-heading);
+  letter-spacing: -0.02em;
+  /* long German words such as "Datenschutzerklärung" may hyphenate on narrow phones */
+  hyphens: auto;
+}
+
+.legal h2 {
+  margin: 2em 0 0.6em;
+  font: 500 clamp(1.1rem, 2.2vw, 1.35rem) / 1.3 var(--font-heading);
+}
+
+.legal p {
+  margin: 0 0 0.9em;
+  color: #34302d;
+  font: 400 16px / 1.65 var(--font-body);
+}
+
+.legal p a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.legal__line {
+  display: block;
+}
+
+/* Open points flow with the sentence, so a full stop never ends up alone on the next line */
+.legal .placeholder {
+  display: inline;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Phones: the footer's legal links wrap onto two lines, so no dots between them */
+@media (max-width: 640px) {
+  .legal-links {
+    column-gap: 20px;
+  }
+
+  .legal-links li + li::before {
+    content: none;
+  }
+}
+
+/* Below the desktop size (1280px) the wrapped "Did you know?" titles get room between the lines */
+@media (max-width: 1279px) {
+  .fact__title {
+    line-height: 1;
   }
 }

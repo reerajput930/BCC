@@ -1,14 +1,6 @@
-import { siteInfo } from '../siteInfo.js'
-import Placeholder from '../components/Placeholder.jsx'
+import LegalPage from '../components/LegalPage.jsx'
+import { impressum } from '../legal/impressum.js'
 
 export default function Impressum() {
-  return (
-    <div className="container page">
-      <title>{`Impressum · ${siteInfo.name}`}</title>
-      <h1>Impressum</h1>
-      <p>
-        <Placeholder>Impressum text</Placeholder>
-      </p>
-    </div>
-  )
+  return <LegalPage content={impressum} />
 }

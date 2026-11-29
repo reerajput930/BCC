@@ -104,7 +104,7 @@ export default function ChatWidget() {
   }, [])
 
   // Once the footer's bottom row scrolls into view, ride up with it so the button
-  // never sits on the legal links (and stays clear of the newsletter Join button).
+  // never sits on the legal links.
   useEffect(() => {
     const root = rootRef.current
     const dock = document.querySelector('[data-floating-dock]')

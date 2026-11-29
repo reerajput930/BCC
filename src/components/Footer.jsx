@@ -9,16 +9,16 @@ const currentYear = new Date().getFullYear()
 // Columns as in the content plan: Explore, Order, Visit
 const exploreLinks = [
   { page: 'menu', label: { de: 'Speisekarte', en: 'Menu' } },
-  { page: 'weekly', label: { de: 'Thali der Woche', en: 'Weekly Specials' } },
+  { page: 'weekly', label: { de: 'Thali-Erlebnis', en: 'Thali Experience' } },
   { page: 'catering', label: { de: 'Catering', en: 'Catering' } },
   { page: 'about', label: { de: 'Über uns', en: 'About us' } },
   { page: 'journal', label: { de: 'Journal', en: 'Journal' } },
 ]
 
 const legalLinks = [
-  { page: 'impressum', label: { de: 'Impressum', en: 'Impressum' } },
-  { page: 'datenschutz', label: { de: 'Datenschutz', en: 'Privacy' } },
-  { page: 'agb', label: { de: 'AGB', en: 'Terms' } },
+  { page: 'impressum', label: { de: 'Impressum', en: 'Legal Notice' } },
+  { page: 'datenschutz', label: { de: 'Datenschutz', en: 'Privacy Policy' } },
+  { page: 'agb', label: { de: 'AGB', en: 'Terms & Conditions' } },
   { page: 'allergens', label: { de: 'Allergene', en: 'Allergens' } },
 ]
 
@@ -30,12 +30,6 @@ function ExternalLink({ href, children }) {
       {children}
     </a>
   )
-}
-
-function handleNewsletterSubmit(event) {
-  event.preventDefault()
-  // TODO: send the address to a newsletter provider once one is chosen
-  // (needs double opt-in and a mention in the Datenschutz page).
 }
 
 export default function Footer() {
@@ -55,20 +49,6 @@ export default function Footer() {
             <p className="footer-instagram">
               <ExternalLink href={instagram}>Instagram</ExternalLink>
             </p>
-            <form className="newsletter" onSubmit={handleNewsletterSubmit}>
-              <label className="visually-hidden" htmlFor="newsletter-email">
-                {t({ de: 'E-Mail für den Newsletter', en: 'Newsletter email' })}
-              </label>
-              <input
-                id="newsletter-email"
-                type="email"
-                name="email"
-                autoComplete="email"
-                placeholder={t({ de: 'Newsletter: deine E-Mail', en: 'Newsletter email' })}
-                required
-              />
-              <button type="submit">{t({ de: 'Anmelden', en: 'Join' })}</button>
-            </form>
           </div>
 
           <nav className="footer-col" aria-labelledby="footer-explore" data-reveal="up" style={{ '--reveal-delay': '0.08s' }}>
@@ -119,7 +99,7 @@ export default function Footer() {
         {/* The floating chat button stops above this row, see ChatWidget.jsx */}
         <div className="site-footer__bottom" data-floating-dock>
           <p>
-            © {currentYear} {name} · {address.city}
+            © {currentYear} {name}
           </p>
           <div className="site-footer__legal">
             <ul className="legal-links">

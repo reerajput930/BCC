@@ -61,19 +61,11 @@ function LocationMap() {
   )
 }
 
-// All ways to order, as in the content plan: web shop (pickup), Wolt, Uber Eats, WhatsApp, phone
+// The ways to order: Wolt, Uber Eats, WhatsApp, phone
 function OrderOptions() {
   const { t } = useT()
   const { orderLinks, whatsapp, phone } = siteInfo
   const options = [
-    {
-      name: t({ de: 'Webshop', en: 'Web shop' }),
-      text: t({
-        de: `Online bestellen und in der ${street} abholen.`,
-        en: `Order online and pick up at ${street}.`,
-      }),
-      href: orderLinks.webshop,
-    },
     { name: 'Wolt', text: t({ de: 'Lieferung über Wolt.', en: 'Delivery with Wolt.' }), href: orderLinks.wolt },
     {
       name: 'Uber Eats',
@@ -131,8 +123,8 @@ export default function Contact() {
       <meta
         name="description"
         content={t({
-          de: 'Indisches Essen in Stuttgart-Vaihingen bestellen: im Webshop zum Abholen, über Wolt oder Uber Eats. Abholpunkt, Öffnungszeiten und Kontakt.',
-          en: 'Order Indian food in Stuttgart-Vaihingen: from our web shop for pickup, or with Wolt or Uber Eats. Pickup point, opening hours and contact.',
+          de: 'Indisches Essen in Stuttgart-Vaihingen bestellen: über Wolt oder Uber Eats oder telefonisch. Abholpunkt, Öffnungszeiten und Kontakt.',
+          en: 'Order Indian food in Stuttgart-Vaihingen: with Wolt or Uber Eats, or by phone. Pickup point, opening hours and contact.',
         })}
       />
 

@@ -42,12 +42,14 @@ export const siteInfo = {
   closedOn: [{ date: '2026-11-01', name: { en: 'All Saints’ Day', de: 'Allerheiligen' } }],
 
   instagram: 'https://www.instagram.com/beyondchaiandcurry/',
+  // The blog shown on the Journal page. TO CONFIRM: that this is the account BCC will write on.
+  medium: 'https://medium.com/@singhom3242',
 
-  // WhatsApp chat with our team (Ruchika's phone): used by "Talk to human" in the website chat
-  // and the footer link. number: international format without + or leading 0,
-  // e.g. '4917612345678' (spaces are fine). Still empty: WhatsApp then asks who to send it to.
+  // WhatsApp chat with our team: used by "Talk to BCC" in the website chat, the footer link and
+  // Order & Contact. number: with the country code (spaces and + are fine). This is the client's
+  // WhatsApp number, the same as the phone number above.
   whatsapp: {
-    number: '',
+    number: '+49 711 88866400',
     // PLACEHOLDER pre-filled message
     message: 'Hi Beyond Chai & Curry! I have a question.',
   },

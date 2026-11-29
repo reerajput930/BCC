@@ -6265,3 +6265,119 @@ img.review-card__avatar {
     line-height: 1;
   }
 }
+
+/* Journal: the blog (Medium stories) above Instagram; three cards in a row, two on tablets, one
+   on phones */
+.journal-blog {
+  padding: 0 var(--journal-gutter) clamp(56px, 7vw, 110px);
+}
+
+.journal-blog__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: clamp(24px, 3.4vw, 50px);
+}
+
+.journal-blog__head h2 {
+  margin: 0;
+  font: 500 clamp(1.3rem, 2vw, 2rem) / 1.1 var(--font-heading);
+}
+
+.journal-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid #e3e0da;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.journal-blog__empty {
+  margin: 0;
+  color: #8c8780;
+  font-size: clamp(15px, 1.2vw, 18px);
+}
+
+.journal-blog__list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(32px, 3vw, 48px) clamp(16px, 2.2vw, 36px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.journal-story {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.journal-story__image {
+  display: block;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: #e6e6e6;
+}
+
+.journal-story__image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.journal-story__date {
+  display: block;
+  margin-top: 14px;
+  color: #8c8780;
+  font-size: 13px;
+}
+
+.journal-story h3 {
+  margin: 6px 0 0;
+  font: 500 clamp(1.1rem, 1.5vw, 1.45rem) / 1.2 var(--font-heading);
+}
+
+.journal-story p {
+  margin: 8px 0 0;
+  color: #6f6a64;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+@media (hover: hover) {
+  .journal-link:hover {
+    background: #1c1c1c;
+    color: #fff;
+  }
+
+  .journal-story:hover .journal-story__image {
+    opacity: 0.85;
+  }
+
+  .journal-story:hover h3 {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .journal-blog__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .journal-blog__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

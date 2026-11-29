@@ -104,6 +104,31 @@ function useGoogleReviews() {
   return [ref, data]
 }
 
+// The reviewer's photo, or a circle with their first initial if there's none or it fails to load
+function Avatar({ review }) {
+  // the picture that failed, so a new one gets its own try
+  const [failed, setFailed] = useState(null)
+
+  if (review.avatar && review.avatar !== failed) {
+    return (
+      <img
+        className="review-card__avatar"
+        src={review.avatar}
+        width="32"
+        height="32"
+        alt=""
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(review.avatar)}
+      />
+    )
+  }
+  return (
+    <span className="review-card__avatar" aria-hidden="true">
+      {review.author.charAt(0).toUpperCase()}
+    </span>
+  )
+}
+
 // A Google review with its author's name (and, for live ones, photo and profile link) beside it,
 // as Google requires. Long reviews are cut after a few lines; the whole review is on Google.
 function ReviewCard({ review, slot }) {
@@ -124,13 +149,7 @@ function ReviewCard({ review, slot }) {
         </blockquote>
       </div>
       <figcaption className="review-card__author">
-        {review.avatar ? (
-          <img className="review-card__avatar" src={review.avatar} width="32" height="32" alt="" />
-        ) : (
-          <span className="review-card__avatar" aria-hidden="true">
-            {review.author.charAt(0).toUpperCase()}
-          </span>
-        )}
+        <Avatar review={review} />
         <span className="review-card__who">
           {review.authorUrl ? (
             <a className="review-card__name" href={review.authorUrl} {...external}>

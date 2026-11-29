@@ -4,13 +4,19 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import chatLead from './netlify/functions/chat-lead.js'
 import instagramPosts from './netlify/functions/instagram-posts.js'
+import mediumPosts from './netlify/functions/medium-posts.js'
 import googleReviews from './netlify/functions/google-reviews.js'
 
 // The optional WhatsApp server (server/, port 3001) answers at /api
 const api = { '/api': 'http://localhost:3001' }
 
 // Netlify runs these after deploying; locally they run inside the dev server
-const functions = { 'chat-lead': chatLead, 'instagram-posts': instagramPosts, 'google-reviews': googleReviews }
+const functions = {
+  'chat-lead': chatLead,
+  'instagram-posts': instagramPosts,
+  'medium-posts': mediumPosts,
+  'google-reviews': googleReviews,
+}
 
 function netlifyFunctionsDev() {
   return {

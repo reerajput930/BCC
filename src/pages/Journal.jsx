@@ -4,12 +4,12 @@ import { siteInfo } from '../siteInfo.js'
 import LogoMark from '../components/LogoMark.jsx'
 import Placeholder from '../components/Placeholder.jsx'
 
-// Laid out after the Journal design. The intro is a DRAFT.
+// Laid out after the Journal design: the blog (Medium) first, then Instagram. The intro is a DRAFT.
 const intro = {
   lead: { en: 'Stories from our kitchen,', de: 'Geschichten aus unserer Küche,' },
   rest: {
-    en: 'the regional recipes behind our thalis, the festivals we cook for and the women who make it all happen. New stories are on their way; until then, follow along on Instagram.',
-    de: 'die regionalen Rezepte hinter unseren Thalis, die Feste, für die wir kochen, und die Frauen, die das alles möglich machen. Neue Geschichten sind unterwegs; bis dahin findest du uns auf Instagram.',
+    en: 'the regional recipes behind our thalis, the festivals we cook for and the women who make it all happen.',
+    de: 'die regionalen Rezepte hinter unseren Thalis, die Feste, für die wir kochen, und die Frauen, die das alles möglich machen.',
   },
 }
 
@@ -30,25 +30,76 @@ const slots = [
 
 const handle = `@${new URL(siteInfo.instagram).pathname.replaceAll('/', '')}`
 
-// [{ id, image, permalink, caption }], empty until they load or if Instagram isn't connected
-function useInstagramPosts() {
-  const [posts, setPosts] = useState([])
+// The posts from one of our functions (netlify/functions/): null while loading, then a list,
+// empty if there are none or the service isn't connected
+function usePosts(source) {
+  const [posts, setPosts] = useState(null)
 
   useEffect(() => {
     const controller = new AbortController()
-    fetch('/.netlify/functions/instagram-posts', { signal: controller.signal })
+    fetch(`/.netlify/functions/${source}`, { signal: controller.signal })
       .then((response) => (response.ok ? response.json() : { posts: [] }))
       .then((result) => setPosts(result.posts ?? []))
-      .catch(() => {})
+      .catch((error) => {
+        if (error.name !== 'AbortError') setPosts([])
+      })
     return () => controller.abort()
-  }, [])
+  }, [source])
 
   return posts
 }
 
+// The latest stories from Medium (netlify/functions/medium-posts.js), each opening on Medium
+function Blog() {
+  const { t, lang } = useT()
+  const posts = usePosts('medium-posts')
+  const formatDate = new Intl.DateTimeFormat(lang === 'de' ? 'de-DE' : 'en-GB', { dateStyle: 'long' })
+
+  return (
+    <section className="journal-blog" aria-labelledby="journal-blog-title">
+      <div className="journal-blog__head">
+        <h2 id="journal-blog-title">Blog</h2>
+        <a className="journal-link" href={siteInfo.medium} target="_blank" rel="noopener noreferrer">
+          {t({ de: 'Alle Beiträge auf Medium', en: 'All stories on Medium' })} <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      {posts?.length === 0 && (
+        <p className="journal-blog__empty">
+          {t({
+            de: 'Unsere ersten Geschichten sind unterwegs.',
+            en: 'Our first stories are on their way.',
+          })}
+        </p>
+      )}
+
+      {posts?.length > 0 && (
+        <ul className="journal-blog__list">
+          {posts.map((post) => (
+            <li key={post.id}>
+              <a className="journal-story" href={post.url} target="_blank" rel="noopener noreferrer">
+                <span className="journal-story__image">
+                  {post.image && <img src={post.image} alt="" loading="lazy" />}
+                </span>
+                {post.date && (
+                  <time className="journal-story__date" dateTime={post.date}>
+                    {formatDate.format(new Date(post.date))}
+                  </time>
+                )}
+                <h3>{post.title}</h3>
+                {post.excerpt && <p>{post.excerpt}</p>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
 export default function Journal() {
   const { t } = useT()
-  const instagramPosts = useInstagramPosts()
+  const instagramPosts = usePosts('instagram-posts') ?? []
 
   return (
     <div className="journal-page">
@@ -60,6 +111,8 @@ export default function Journal() {
           <strong>{t(intro.lead)}</strong> {t(intro.rest)}
         </p>
       </section>
+
+      <Blog />
 
       <section className="journal-insta" aria-labelledby="journal-insta-title">
         <h2 id="journal-insta-title">Instagram</h2>

@@ -25,7 +25,7 @@ npm run lint
 ## Chat flow
 
 1. The bot button (bottom right) opens the chat, styled like WhatsApp. The bot greets and answers from `src/chatConfig.js` and `src/menu.js`, via the server (see "How the bot picks an answer" below). It never makes up text: every answer is written in those files.
-2. All topics show from the start (`startButtons` in `src/chatConfig.js`). "Talk to BCC" (green, WhatsApp logo) – or typing e.g. "can I talk to someone" – shows an **Open WhatsApp** button: WhatsApp opens a chat with our team (`siteInfo.whatsapp.number`, Ruchika's phone) with `siteInfo.whatsapp.message` pre-filled, plus "No WhatsApp? Email us at …".
+2. All topics show from the start (`startButtons` in `src/chatConfig.js`). "Talk to BCC" (green, WhatsApp logo) – or typing e.g. "can I talk to someone" – shows an **Open WhatsApp** button: WhatsApp opens a chat with our team (`siteInfo.whatsapp.number`, the client's WhatsApp number) with `siteInfo.whatsapp.message` pre-filled, plus "No WhatsApp? Email us at …".
 3. **Catering** asks its questions one at a time, shows a summary, and emails the team once the customer approves it or asks for a person. **Problem with an order** collects the details, contact information and where to send updates, then emails the team and confirms to the customer. If the email fails, the customer is told and can try again. "Start over" or "cancel" leaves without sending anything.
 4. Auto greeting / away messages on WhatsApp are set in the WhatsApp Business app on that phone (Business tools), not here.
 

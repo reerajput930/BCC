@@ -30,16 +30,13 @@ export default function NamasteGreeting() {
           style={{
             '--cx': word.x,
             '--y': word.y,
-            '--cx-m': word.m[0],
-            '--y-m': word.m[1],
-            '--w': word.w,
             '--delay': `${(word.order - 1) * STEP_MS}ms`,
           }}
         >
-          {word.main ? <img src={word.src} alt="" /> : <span lang={word.lang}>{word.text}</span>}
+          <span lang={word.lang}>{word.text}</span>
           <span
             className={`namaste__tip${word.x > 62 ? ' namaste__tip--left' : ''}${
-              word.m[0] < 34 ? ' namaste__tip--m-start' : word.m[0] > 66 ? ' namaste__tip--m-end' : ''
+              word.x < 34 ? ' namaste__tip--m-start' : word.x > 66 ? ' namaste__tip--m-end' : ''
             }`}
             aria-hidden="true"
           >

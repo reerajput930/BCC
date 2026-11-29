@@ -1,3 +1,4 @@
+import { Fragment, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { pages, useT } from '../i18n.js'
 import { siteInfo } from '../siteInfo.js'
@@ -9,6 +10,9 @@ import ReviewsSection from '../components/ReviewsSection.jsx'
 import heroDosa from '../assets/home/hero-dosa-1728.jpg'
 import heroDosaSmall from '../assets/home/hero-dosa-960.jpg'
 import skyline from '../assets/home/skyline.png'
+import skylineSmall from '../assets/home/skyline-900.webp'
+import skylineMedium from '../assets/home/skyline-1728.webp'
+import skylineLarge from '../assets/home/skyline-2600.webp'
 import peacock from '../assets/home/peacock.png'
 import tiger from '../assets/home/tiger.png'
 import kitchenRecipes from '../assets/about/kitchen-recipes.jpg'
@@ -71,7 +75,7 @@ const intro = {
       'Right Here In Stuttgart.',
       'From Timeless Family',
       'Recipes To Fresh, Local',
-      'Ingredients – It’s A Real',
+      ['Ingredients', 'It’s A Real'],
       'Taste Of Home.',
     ],
     de: [
@@ -117,7 +121,7 @@ const milestones = [
 // TO CONFIRM: that these five categories match the menu, and that sweets and chai are on it
 const menuTiles = [
   {
-    title: { en: 'Thalis', de: 'Thalis' },
+    title: { en: 'Thali’s', de: 'Thalis' },
     text: { en: 'A full regional meal on one plate.', de: 'Eine ganze regionale Mahlzeit auf einem Teller.' },
   },
   {
@@ -185,15 +189,137 @@ function PinIcon() {
   )
 }
 
-// Text that runs over a photo, black beside it and white on it. It's there twice in the same spot:
-// the black copy lies under the photo, the white copy inside the photo, which cuts it off at its edges.
-function OverlapText({ lines, over = false }) {
+// Where a line of the overlapping text changes over the photo, as positions in its characters:
+// from `split` on it's white (nudged right by `shift` pixels if that letter hung just over the
+// edge); the black letters from `edge` up to there already reach onto the photo.
+const NO_OVERLAP = { split: null, edge: null, shift: 0 }
+
+function measureLine(line, box, fontSize) {
+  const range = document.createRange()
+  // what's applied now, taken off again so every measurement starts from the unshifted text
+  const applied = line.dataset.split === '' ? Infinity : Number(line.dataset.split)
+  const appliedShift = Number(line.dataset.shift) || 0
+  const letters = []
+  const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT)
+  let index = 0
+  while (walker.nextNode()) {
+    const node = walker.currentNode
+    if (node.parentElement.closest('.overlap__gap')) continue // the wider space isn't counted
+    for (let i = 0; i < node.length; i++, index++) {
+      if (/\s/.test(node.data[i])) continue
+      range.setStart(node, i)
+      range.setEnd(node, i + 1)
+      const r = range.getBoundingClientRect()
+      const dx = index >= applied ? appliedShift : 0
+      // level with the photo: its capital height, between cap line and baseline, is inside
+      const level = r.top + r.height * 0.23 >= box.top && r.top + r.height * 0.81 <= box.bottom
+      letters.push({ index, char: node.data[i], left: r.left - dx, right: r.right - dx, level })
+    }
+  }
+
+  let edge = null
+  for (const letter of letters) {
+    if (!letter.level || letter.right <= box.left) continue
+    const mostlyOn = (letter.left + letter.right) / 2 > box.left && letter.left >= box.left - fontSize * 0.14
+    if (mostlyOn) {
+      // punctuation on its own doesn't turn white: it stays with its word
+      if (!letters.some((other) => other.index >= letter.index && /[\p{L}\p{N}]/u.test(other.char))) {
+        return { split: null, edge: edge ?? letter.index, shift: 0 }
+      }
+      const shift = letter.left < box.left ? Math.ceil(box.left - letter.left) + 1 : 0
+      return { split: letter.index, edge, shift }
+    }
+    edge ??= letter.index
+  }
+  return { split: null, edge, shift: 0 }
+}
+
+// Text that runs over a photo, black beside it and white on it. Each letter is wholly one colour,
+// so the photo's edge never cuts through a letter. Where the text doesn't overlap the photo (phones
+// and tablets stack them) it's all black.
+function OverlapText({ lines }) {
+  const ref = useRef(null)
+  const [marks, setMarks] = useState([])
+
+  useLayoutEffect(() => {
+    const text = ref.current
+    // found next to the text: a ref to it wouldn't be set yet when the text first measures
+    const photo = text.parentElement.querySelector('.overlap__photo')
+    let frame = 0
+
+    const measure = () => {
+      frame = 0
+      const box = photo.getBoundingClientRect()
+      const fontSize = parseFloat(getComputedStyle(text).fontSize)
+      const next = [...text.querySelectorAll('.overlap__line')].map((line) => measureLine(line, box, fontSize))
+      setMarks((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next))
+    }
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(measure)
+    }
+
+    measure()
+    const observer = new ResizeObserver(schedule)
+    observer.observe(text)
+    observer.observe(photo)
+    document.fonts?.ready.then(schedule)
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+    }
+  }, [lines])
+
   return (
-    <p className={`overlap__text${over ? ' overlap__text--over' : ''}`} aria-hidden={over || undefined}>
-      {lines.map((line) => (
-        <span key={line}>{line} </span>
-      ))}
+    <p ref={ref} className="overlap__text">
+      {lines.map((line, n) => {
+        // A pair: the second part starts further along, where the design puts it
+        const parts = Array.isArray(line) ? line : [line]
+        const { split, edge, shift } = marks[n] ?? NO_OVERLAP
+        let offset = 0
+        return (
+          <span key={String(line)} className="overlap__line" data-split={split ?? ''} data-shift={shift}>
+            {parts.map((part, k) => {
+              const start = offset
+              offset += part.length
+              const within = (i) => Math.min(Math.max(i - start, 0), part.length)
+              const white = split === null ? part.length : within(split)
+              const reach = edge === null ? white : Math.min(within(edge), white)
+              const startsHere = split !== null && split >= start && split < offset
+              return (
+                <Fragment key={k}>
+                  {k > 0 && <span className="overlap__gap"> </span>}
+                  {part.slice(0, reach)}
+                  {reach < white && <span className="overlap__edge">{part.slice(reach, white)}</span>}
+                  {white < part.length && (
+                    <span className="overlap__on-photo" style={startsHere && shift ? { marginLeft: shift } : undefined}>
+                      {part.slice(white)}
+                    </span>
+                  )}
+                </Fragment>
+              )
+            })}{' '}
+          </span>
+        )
+      })}
     </p>
+  )
+}
+
+function RegionalFlavours() {
+  const { t } = useT()
+
+  return (
+    <section className="home-overlap" aria-label={t({ de: 'Über unsere Küche', en: 'About our kitchen' })}>
+      <div className="overlap overlap--regional" data-reveal="up">
+        <OverlapText lines={t(intro.lines)} />
+        <div className="overlap__photo">
+          <DosaPhoto />
+          <p className="overlap__stat">
+            <strong>{t(intro.stat.value)}</strong> <span>{t(intro.stat.label)}</span>
+          </p>
+        </div>
+      </div>
+    </section>
   )
 }
 
@@ -202,7 +328,7 @@ function DosaPhoto() {
     <img
       src={heroDosa}
       srcSet={`${heroDosaSmall} 960w, ${heroDosa} 1728w`}
-      sizes="(max-width: 760px) 75vw, 54vw"
+      sizes="(max-width: 760px) calc(100vw - 40px), 54vw"
       width="1728"
       height="1100"
       alt=""
@@ -224,7 +350,6 @@ function WeeklySpecials() {
         <OverlapText lines={lines} />
         <div className="overlap__photo">
           <DosaPhoto />
-          <OverlapText lines={lines} over />
         </div>
         <Link className="overlap__button" to={pathTo('weekly')}>
           {t({ de: 'Alle Thalis der Woche', en: 'View Special Weekly Thali’s' })} <span aria-hidden="true">→</span>
@@ -234,13 +359,12 @@ function WeeklySpecials() {
   )
 }
 
-// A milestone's text. As with OverlapText, one copy under the photo and a white one inside it.
-function MilestoneCaption({ milestone, over = false }) {
+// A milestone's text: on its photo on large screens, under it on phones and tablets
+function MilestoneCaption({ milestone }) {
   const { t } = useT()
-  const Title = over ? 'p' : 'h3'
   return (
-    <div className={`home-timeline__caption${over ? ' home-timeline__caption--over' : ''}`} aria-hidden={over || undefined}>
-      <Title className="home-timeline__title">{t(milestone.title)}</Title>
+    <div className="home-timeline__caption">
+      <h3 className="home-timeline__title">{t(milestone.title)}</h3>
       <p className="home-timeline__text">
         {t(milestone.text)}
         {milestone.more && <span> {t(milestone.more)}</span>}
@@ -268,7 +392,17 @@ export default function Home() {
           fetchPriority="high"
         />
         <div className="hero__content" data-reveal="up">
-          <p className="hero__title">{t(hero.display)}</p>
+          {/* As in the design, the spaces between the words are in Regular weight */}
+          <p className="hero__title">
+            {t(hero.display)
+              .split(' ')
+              .map((word, i) => (
+                <Fragment key={word}>
+                  {i > 0 && <span className="hero__title-space"> </span>}
+                  {word}
+                </Fragment>
+              ))}
+          </p>
           <h1 id="hero-title" className="hero__subline">
             {t(hero.subline)}
           </h1>
@@ -286,7 +420,14 @@ export default function Home() {
       <section className="namaste" aria-labelledby="namaste-title">
         <NamasteGreeting />
         <div className="namaste__skyline">
-          <img src={skyline} width="1728" height="1372" alt={t(skylineAlt)} />
+          <img
+            src={skyline}
+            srcSet={`${skylineSmall} 900w, ${skylineMedium} 1728w, ${skylineLarge} 2600w`}
+            sizes="100vw"
+            width="1728"
+            height="1306"
+            alt={t(skylineAlt)}
+          />
         </div>
       </section>
 
@@ -294,9 +435,11 @@ export default function Home() {
 
       <section className="home-menu" aria-labelledby="home-menu-title">
         <h2 id="home-menu-title" className="home-menu__title" data-reveal="up">
-          {t({ de: 'Unsere Speisekarte', en: 'Our Menu' })}
+          {t({ de: 'Speisekarte', en: 'Menu' })}
         </h2>
         <p className="home-menu__intro" data-reveal="up">{t({ de: 'Fünf Wege, Indien zu schmecken.', en: 'Five ways to taste India.' })}</p>
+        {/* As in the design: a tall picture per category (grey until the client's photos arrive)
+            with its name on it, then a line and an arrow; each card leads to the menu */}
         <ul className="home-menu__tiles">
           {menuTiles.map((tile, i) => (
             <li
@@ -305,28 +448,27 @@ export default function Home() {
               data-reveal="up"
               style={{ '--reveal-delay': `${i * 0.08}s` }}
             >
-              <h3>{t(tile.title)}</h3>
-              <p>{t(tile.text)}</p>
+              <Link className="home-menu__card" to={pathTo('menu')}>
+                <span className="home-menu__photo">
+                  {tile.image && <img src={tile.image} alt="" loading="lazy" />}
+                  <h3 className="home-menu__name">{t(tile.title)}</h3>
+                </span>
+                <span className="home-menu__about">
+                  <span>{t(tile.text)}</span>
+                  <span className="home-menu__arrow" aria-hidden="true">
+                    →
+                  </span>
+                </span>
+              </Link>
             </li>
           ))}
         </ul>
-        <Link className="home-button" to={pathTo('menu')}>
-          {t({ de: 'Zur Speisekarte', en: 'View full menu' })}
+        <Link className="home-menu__all" to={pathTo('menu')}>
+          {t({ de: 'Ganze Speisekarte', en: 'View Full Menu' })} <span aria-hidden="true">→</span>
         </Link>
       </section>
 
-      <section className="home-overlap" aria-label={t({ de: 'Über unsere Küche', en: 'About our kitchen' })}>
-        <div className="overlap overlap--regional" data-reveal="up">
-          <OverlapText lines={t(intro.lines)} />
-          <div className="overlap__photo">
-            <DosaPhoto />
-            <OverlapText lines={t(intro.lines)} over />
-            <p className="overlap__stat">
-              <strong>{t(intro.stat.value)}</strong> <span>{t(intro.stat.label)}</span>
-            </p>
-          </div>
-        </div>
-      </section>
+      <RegionalFlavours />
 
       <FactSection
         id="fact-tiger"
@@ -343,13 +485,13 @@ export default function Home() {
             <>
               India’s National
               <br />
-              Animal Is The <strong>Tiger.</strong>
+              Animal Is <strong>Tiger.</strong>
             </>
           ),
         })}
         text={t({
           de: 'Kraftvoll, feurig und nicht zu übersehen – ein bisschen wie unser Kolhapuri-Thali.',
-          en: 'Bold, fiery and impossible to ignore – a bit like our Kolhapuri thali.',
+          en: 'Bold, fiery and impossible to ignore a bit like our Kolhapuri thali.',
         })}
       />
 
@@ -378,11 +520,10 @@ export default function Home() {
                 style={{ '--reveal-delay': `${i * 0.12}s` }}
               >
                 <p className="home-timeline__year">({milestone.year ?? '12_34'})</p>
-                <MilestoneCaption milestone={milestone} />
                 <div className="home-timeline__photo">
                   <img src={kitchenRecipes} width="603" height="401" alt="" loading="lazy" />
-                  <MilestoneCaption milestone={milestone} over />
                 </div>
+                <MilestoneCaption milestone={milestone} />
               </li>
             ))}
           </ol>
@@ -405,17 +546,17 @@ export default function Home() {
             <>
               India’s National
               <br />
-              Bird Is The <strong>Peacock.</strong>
+              Bird Is <strong>Peacock.</strong>
             </>
           ),
         })}
         text={t({
           de: 'Farbenfroh, stolz und wie gemacht zum Feiern – genau wie ein festliches Thali.',
-          en: 'Colourful, proud and made for celebrations – just like a festive thali.',
+          en: 'Colourful, proud and made for celebrations, just like a festive thali.',
         })}
         link={{
           to: pathTo(`thali-${weeklySpecial.id}`),
-          label: t({ de: 'Zum Thali der Woche →', en: 'See this week’s thali →' }),
+          label: t({ de: 'Zum Thali der Woche', en: 'See This Week’s Thali' }),
         }}
       />
 

@@ -121,8 +121,6 @@
   --font-heading: 'Clash Display', 'Arial', sans-serif;
   /* All other text */
   --font-body: 'General Sans', system-ui, sans-serif;
-  /* The BEYOND logo only */
-  --font-logo: 'Cormorant Garamond', Georgia, serif;
   /* The Namaste greetings, each script from its own small file */
   --font-greeting: 'BCC Greetings', var(--font-body);
 
@@ -357,19 +355,11 @@ a {
   line-height: 1;
 }
 
-.wordmark__main {
-  font: 600 25px/1 var(--font-logo);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.wordmark__sub {
-  margin-top: 4px;
-  font: 700 7.5px/1 var(--font-body);
-  letter-spacing: 0.42em;
-  /* the trailing letter-space would push the line off-centre */
-  margin-right: -0.42em;
-  text-transform: uppercase;
+/* The logo (Header.jsx): white, for the dark bar and the photo on Home */
+.wordmark img {
+  display: block;
+  width: 139px;
+  height: auto;
 }
 
 #site-nav {
@@ -558,7 +548,8 @@ a {
 
   .site-nav a {
     width: fit-content;
-    padding: 12px 0;
+    min-height: 44px;
+    padding: 14px 0;
     font-size: 13px;
     letter-spacing: 0.24em;
   }
@@ -591,8 +582,8 @@ a {
     white-space: nowrap;
   }
 
-  .wordmark__main {
-    font-size: 22px;
+  .wordmark img {
+    width: 118px;
   }
 
   .lang-switch a {
@@ -655,11 +646,20 @@ a {
 }
 
 
+/* As in the design: Clash Display Medium, 64px (at 1440px wide), 23px line height, -3px letter
+   spacing, uppercase, centred. Smaller screens scale it down; phones give it room for two lines. */
 .hero__title {
-  margin: 0;
-  font: 600 clamp(1.75rem, 3.2vw, 3.5rem) / 1 var(--font-heading);
-  letter-spacing: -0.045em;
+  /* 48px between the title and the line under it, as measured in the design (with the content's
+     14px gap), scaled down with the title on smaller screens */
+  margin: 0 0 calc(clamp(24px, 3.34vw, 48px) - 14px);
+  font: 500 clamp(2.25rem, 4.45vw, 4rem) / 0.36 var(--font-heading);
+  letter-spacing: -0.047em;
+  text-align: center;
   text-transform: uppercase;
+}
+
+.hero__title-space {
+  font-weight: 400;
 }
 
 .hero__location {
@@ -683,25 +683,28 @@ a {
   height: 14px;
 }
 
-/* Under the Stuttgart pill */
+/* Under the Stuttgart pill: a classic restaurant button, square corners and spaced capitals;
+   on hover it turns into a white outline */
 .hero__order {
-  margin-top: 10px;
+  margin-top: 14px;
   text-shadow: none;
-  padding: 13px 30px;
-  border-radius: 999px;
+  padding: 17px 40px;
+  border: 1px solid #fff;
+  border-radius: 2px;
   background: #fff;
   color: var(--bcc-espresso);
-  box-shadow: 0 6px 20px rgba(22, 14, 10, 0.25);
-  font: 500 15px/1 var(--font-body);
+  font: 500 13px/1 var(--font-heading);
+  letter-spacing: 0.2em;
   text-decoration: none;
+  text-transform: uppercase;
   transition:
-    background-color 0.15s,
-    transform 0.15s;
+    background-color 0.2s,
+    color 0.2s;
 }
 
 .hero__order:hover {
-  background: var(--bcc-cream);
-  transform: translateY(-2px);
+  background: transparent;
+  color: #fff;
 }
 
 .hero__order:focus-visible {
@@ -719,7 +722,6 @@ a {
   --greeting-h: calc(var(--greeting-w) * 579 / 1609);
   /* The same width as a length, for sizing the words' text */
   --greeting-base: min(93cqw, 0.88 * (100svh - var(--namaste-top)), 1609px);
-  --namaste-spread: 1.12;
   overflow: hidden;
   padding-top: var(--namaste-top);
   background: #fff;
@@ -744,18 +746,20 @@ a {
 
 .namaste__word {
   position: absolute;
-  /* --cx: the word's centre in the design, in % across */
+  /* As measured in the design (namasteWords.js): --cx its centre across the page, --y its top
+     in the band. 4% of the band's width (64px when it's 1609px wide), the design's grey #989898 */
   top: calc(var(--y) * 1%);
-  left: calc(50% + (var(--cx) - 50) * var(--namaste-spread) * 1%);
+  left: calc(var(--cx) * 1%);
   translate: -50% 0;
-  color: #77736d;
+  color: #989898;
   cursor: default;
-  font: 400 max(13px, var(--greeting-base) * 0.024) / 1.25 var(--font-greeting);
+  font: 400 max(13px, var(--greeting-base) * 0.04) / 1.25 var(--font-greeting);
   white-space: nowrap;
 }
 
+/* The design's lighter greetings: the same grey at 50% opacity */
 .namaste__word--light {
-  color: #c4c1bb;
+  color: rgb(152 152 152 / 50%);
 }
 
 .namaste__word:hover,
@@ -764,9 +768,12 @@ a {
   outline: none;
 }
 
+/* Clash Display Medium, black, as in the design; 5.5% of the band's width (88px when it's 1609px
+   wide) */
 .namaste__word--main {
-  /* --w: its width in % of --greeting-w */
-  width: calc(var(--w) * var(--greeting-w) / 100);
+  color: #000;
+  font: 500 calc(var(--greeting-base) * 0.055) / 1 var(--font-heading);
+  letter-spacing: -0.047em;
 }
 
 /* The card that shows how a greeting is said and in which language */
@@ -784,6 +791,9 @@ a {
   box-shadow: 0 6px 16px rgba(41, 33, 30, 0.12);
   color: #1c1c1c;
   font: 500 13px / 1.2 var(--font-heading);
+  /* its own spacing: NAMASTE!'s tight -4px would otherwise squeeze the words together */
+  letter-spacing: 0.01em;
+  text-align: left;
   opacity: 0;
   pointer-events: none;
   translate: 0 4px;
@@ -804,8 +814,8 @@ a {
 }
 
 .namaste__tip small {
-  color: #9a9490;
-  font: 400 10.5px / 1.2 var(--font-body);
+  color: #8a8480;
+  font: 400 12px / 1.25 var(--font-body);
 }
 
 .namaste__word--main .namaste__tip {
@@ -813,10 +823,15 @@ a {
   left: 62%;
 }
 
+.namaste__word--main .namaste__tip {
+  padding: 10px 14px 11px;
+}
+
 .namaste__tip-line {
-  width: 13.5rem;
-  color: #9a9490;
-  font: 400 12px / 1.3 var(--font-body);
+  width: 15.5rem;
+  color: #8a8480;
+  font: 400 14px / 1.35 var(--font-body);
+  letter-spacing: 0;
   white-space: normal;
 }
 
@@ -829,12 +844,6 @@ a {
   opacity: 1;
   translate: 0 0;
   visibility: visible;
-}
-
-.namaste__word img {
-  display: block;
-  width: 100%;
-  height: auto;
 }
 
 /* As the section scrolls into view, the greetings arrive one by one as if from far away: each
@@ -865,20 +874,13 @@ a {
 
 /* The whole skyline across the full width */
 .namaste__skyline {
-  /* The empty sky at the top of the drawing tucks under the greetings. Below, the section ends
-     where the drawing has faded out: its last 5.5% (4.4% of its width) is fully transparent. */
-  margin: -7.5% 0 -4.4%;
+  /* As in the design, the drawing starts below the greetings, with a little sky between them (its
+     tall minaret on the right reaches the very top of the drawing). Below, the section ends where
+     the drawing has faded out: its last 5.5% (4.16% of its width, the drawing is 6908 × 5220) is
+     fully transparent. */
+  margin: calc(var(--greeting-h) * 0.2) 0 -4.16%;
   /* fades out before the brown ground strip at the bottom of the drawing */
   mask-image: linear-gradient(to bottom, #000 86%, transparent 94.5%);
-}
-
-/* On landscape screens the drawing moves up further, as far as the buildings allow: the words
-   float in its sky, clear of the golden dome and the minaret (checked for screens at least 5:4).
-   That keeps the section as short as it can be with the whole drawing at full width. */
-@media (min-width: 761px) and (min-aspect-ratio: 5/4) {
-  .namaste__skyline {
-    margin-top: calc(-1 * min(var(--greeting-h) + var(--namaste-top) / 2, 18.5%));
-  }
 }
 
 .namaste__skyline > img:first-child {
@@ -967,53 +969,64 @@ a {
   color: #000;
 }
 
-/* Home: "Did you know?" bands for the national animal and bird */
+/* Home: "Did you know?" bands for the national animal and bird. The text block sits against its
+   outer edge of the page; the picture is centred in its half. */
 .fact {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
   column-gap: 4vw;
   min-height: min(55vw, 800px);
-  padding: clamp(56px, 7vw, 110px) max(1.25rem, 4vw);
+  padding: clamp(56px, 7vw, 110px) max(1.25rem, 8vw);
   overflow: hidden;
   background: #fff;
 }
 
-.fact--image-right .fact__text {
-  padding-left: 4.5vw;
+/* The text block is as wide as its longest line, against its outer edge */
+.fact__text {
+  justify-self: start;
+  width: fit-content;
+  max-width: 100%;
 }
 
+/* Centred in its half. (anchor-center, as tried in devtools, does the same here: on a picture
+   that isn't anchor-positioned it means center, and center works in every browser.) */
 .fact--image-right .fact__art {
-  justify-self: end;
-  width: min(26.5vw, 420px);
+  justify-self: center;
+  width: min(25.3vw, 437px);
 }
 
-/* Image first in the row; the text then starts at the page's midline, as in the design */
+/* Picture on the left, centred in its half; the text block against the right edge */
 .fact--image-left .fact__art {
   grid-row: 1;
   grid-column: 1;
-  justify-self: start;
+  justify-self: center;
   width: min(21.5vw, 340px);
-  margin-left: 3vw;
+}
+
+.fact--image-left .fact__text {
+  justify-self: end;
 }
 
 .fact__eyebrow {
-  margin: 0 0 0.6em;
+  margin: 0 0 0.5em;
   color: #b5b2ab;
-  font: 400 clamp(14px, 1.25vw, 18px) / 1 var(--font-body);
+  font: 400 clamp(14px, 1.74vw, 30px) / 1 var(--font-body);
   letter-spacing: -0.04em;
 }
 
+/* As in Figma: General Sans Medium 97.62px (at 1728px wide), 74.74px line height, -4.58px; the
+   answer in black */
 .fact__title {
   margin: 0;
   color: #838383;
-  font: 500 clamp(2.1rem, 4.6vw, 4.25rem) / 1.05 var(--font-heading);
-  letter-spacing: -0.045em;
+  font: 500 clamp(2.4rem, 5.65vw, 6.1rem) / 0.766 var(--font-body);
+  letter-spacing: -0.047em;
 }
 
 .fact__title strong {
   color: #000;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* Slide in from their side the first time they scroll into view */
@@ -1053,7 +1066,6 @@ a {
   .namaste {
     --greeting-w: 100%;
     --greeting-base: 100cqw;
-    --namaste-spread: 1;
   }
 
   .about {
@@ -1075,7 +1087,8 @@ a {
 
   .fact .fact__text {
     grid-row: 2;
-    padding-left: 0;
+    justify-self: stretch;
+    width: auto;
   }
 
   .fact .fact__art {
@@ -1102,11 +1115,20 @@ a {
 
 /* Home: parts added from the client's content plan, which have no design yet. They follow the
    page's look: cream background, black text, grey support text. */
+/* As in the design: General Sans Regular, 24px (at 1440px wide), 27px line height, white,
+   centred, in title case (English only: German doesn't capitalise every word). Its box is narrower
+   than the title, so it breaks after "Made By" as in the design. */
 .hero__subline {
-  max-width: 34em;
+  max-width: 20em;
   margin: 0;
-  font: 400 clamp(15px, 1.35vw, 20px) / 1.4 var(--font-body);
-  text-wrap: balance;
+  color: #fff;
+  font: 400 clamp(17px, 1.67vw, 24px) / 1.125 var(--font-body);
+  letter-spacing: 0;
+  text-align: center;
+}
+
+.hero__subline:lang(en) {
+  text-transform: capitalize;
 }
 
 /* Black pill button, and a plain arrow link beside it */
@@ -1129,8 +1151,7 @@ a {
 }
 
 .home-more,
-.about__link,
-.fact__link {
+.about__link {
   color: #000;
   font: 500 15px/1.4 var(--font-body);
   text-underline-offset: 0.2em;
@@ -1140,7 +1161,8 @@ a {
 .home-more:focus-visible,
 .about__link:focus-visible,
 .fact__link:focus-visible,
-.home-menu__tile a:focus-visible {
+.home-menu__card:focus-visible,
+.home-menu__all:focus-visible {
   outline: 2px solid #000;
   outline-offset: 3px;
 }
@@ -1158,49 +1180,66 @@ a {
 }
 
 /* Weekly Specials and Regional Flavours: text running over a photo, black beside it and white on
-   it (Home.jsx, OverlapText). Everything is placed in cqw, % of the section's width, from the design. */
+   it; no letter is split between the two (Home.jsx, OverlapText). Everything is placed in cqw, % of
+   the section's width, from the design. */
 .home-overlap {
   overflow: hidden;
   background: #fff;
   color: #000;
 }
 
+/* Laid out as in Figma (1728px wide): everything in cqw, % of that width, so the two sections
+   scale with the screen as a whole; never wider than Figma, never taller than the screen (with
+   room for the navbar), and still readable on short, wide screens */
 .overlap {
-  /* Both sections share one text size and one photo size; only their heights differ */
-  --text-x: 8cqw;
-  --text-size: 3.7cqw;
-  --text-leading: 1.02;
-  --text-track: -0.045em;
-  --photo-x: 30cqw;
-  --photo-w: 52cqw;
-  --photo-h: 38.6cqw;
   container-type: inline-size;
   position: relative;
   width: 100%;
-  /* A firm size, never taller than the screen (with room for the navbar), readable when sideways */
-  max-width: min(1000px, max(640px, calc((100vh - 120px) * 1.408)));
   margin: 0 auto;
 }
 
+/* Heading 65px; text General Sans Medium 40px, 41px line height, -1px; photo 597 × 442.
+   As in Figma, about 250px of white between the faded skyline above and the heading: the first
+   160px (9.26cqw) of the section are that space, the rest is the design's 985px block. */
 .overlap--weekly {
-  --text-y: 16cqw;
-  --photo-y: 21.5cqw;
-  aspect-ratio: 100 / 71;
+  --heading-y: 13.89cqw;
+  --text-x: 18.98cqw;
+  --text-y: 25.74cqw;
+  --text-size: 2.315cqw;
+  --text-leading: 1.025;
+  --text-track: -0.025em;
+  --photo-x: 32.75cqw;
+  --photo-y: 30.27cqw;
+  --photo-w: 34.55cqw;
+  --photo-h: 25.58cqw;
+  --button-x: 56.8cqw;
+  --button-y: 58.6cqw;
+  max-width: min(1728px, max(640px, calc((100vh - 120px) * 1728 / 985)));
+  aspect-ratio: 1728 / 1145;
 }
 
+/* Text General Sans Medium 81.75px, 66px line height, -6px; photo 773 × 572 */
 .overlap--regional {
-  --text-y: 5cqw;
-  --photo-y: 10.5cqw;
-  aspect-ratio: 100 / 54;
+  --text-x: 15.91cqw;
+  --text-y: 4.63cqw;
+  --text-size: 4.731cqw;
+  --text-leading: 0.8073;
+  --text-track: -0.0734em;
+  --photo-x: 39.35cqw;
+  --photo-y: 12.16cqw;
+  --photo-w: 44.73cqw;
+  --photo-h: 33.1cqw;
+  max-width: min(1728px, max(640px, calc((100vh - 120px) * 1728 / 862)));
+  aspect-ratio: 1728 / 862;
 }
 
 .overlap__heading {
   position: absolute;
-  top: 5.6cqw;
+  top: var(--heading-y);
   right: 0;
   left: 0;
   margin: 0;
-  font: 500 5cqw / 1 var(--font-heading);
+  font: 500 3.76cqw / 1 var(--font-heading);
   letter-spacing: -0.02em;
   text-align: center;
   text-transform: uppercase;
@@ -1208,6 +1247,7 @@ a {
 
 .overlap__text {
   position: absolute;
+  z-index: 1;
   top: var(--text-y);
   left: var(--text-x);
   margin: 0;
@@ -1217,15 +1257,26 @@ a {
   white-space: nowrap;
 }
 
-.overlap__text span {
+.overlap__text > span {
   display: block;
 }
 
-/* The white copy, inside the photo: the same spot on the page */
-.overlap__text--over {
-  top: calc(var(--text-y) - var(--photo-y));
-  left: calc(var(--text-x) - var(--photo-x));
+/* The wider space in "Ingredients   It's A Real", so "It's" starts just inside the photo */
+.overlap__gap {
+  word-spacing: 0.3755em;
+}
+
+/* Black letters that reach onto the photo: a soft white glow keeps them readable over dark parts */
+.overlap__edge {
+  text-shadow:
+    0 0 0.12em #fff,
+    0 0 0.3em rgba(255, 255, 255, 0.85);
+}
+
+/* The letters on the photo; the soft shadow keeps them readable over light parts */
+.overlap__on-photo {
   color: #fff;
+  text-shadow: 0 0 0.35em rgba(20, 14, 10, 0.45);
 }
 
 .overlap__photo {
@@ -1247,18 +1298,18 @@ a {
 
 .overlap__button {
   position: absolute;
-  top: 63cqw;
-  left: 60cqw;
+  top: var(--button-y);
+  left: var(--button-x);
   display: inline-flex;
   align-items: center;
   gap: 0.7em;
-  min-height: max(36px, 4.29cqw);
-  padding: 0 max(14px, 2.1cqw);
+  min-height: max(36px, 3.07cqw);
+  padding: 0 max(14px, 1.45cqw);
   border: 1px solid #dcdad6;
   border-radius: 999px;
   background: #fff;
   color: #000;
-  font: 500 max(12px, 1.72cqw) / 1 var(--font-body);
+  font: 500 max(12px, 1.273cqw) / 1 var(--font-body);
   text-decoration: none;
   white-space: nowrap;
   transition:
@@ -1273,13 +1324,13 @@ a {
 
 .overlap__stat {
   position: absolute;
-  right: 0.45cqw;
-  bottom: 0.55cqw;
+  right: 0.64cqw;
+  bottom: 0;
   display: grid;
   margin: 0;
   color: #fff;
-  font: 500 2.6cqw / 0.95 var(--font-body);
-  letter-spacing: -0.035em;
+  font: 500 2.78cqw / 1.1 var(--font-body);
+  letter-spacing: -0.01em;
   text-align: right;
 }
 
@@ -1327,7 +1378,8 @@ a {
   list-style: none;
 }
 
-/* Each item is exactly its photo's box; year and text are placed around it */
+/* Each item is exactly its photo's box; year and text are placed around it. As in Figma, every
+   photo is the same size: 577 × 384 at 1728px wide. */
 .home-timeline__item {
   position: absolute;
   top: var(--item-y);
@@ -1336,25 +1388,24 @@ a {
   height: var(--item-h);
 }
 
+.home-timeline__item {
+  --item-w: 33.39cqw;
+  --item-h: 22.22cqw;
+}
+
 .home-timeline__item--1 {
   --item-x: 58.88cqw;
   --item-y: 12.5cqw;
-  --item-w: 34.87cqw;
-  --item-h: 23.03cqw;
 }
 
 .home-timeline__item--2 {
   --item-x: 9.87cqw;
   --item-y: 49.67cqw;
-  --item-w: 33.22cqw;
-  --item-h: 22.04cqw;
 }
 
 .home-timeline__item--3 {
-  --item-x: 50cqw;
+  --item-x: 48.84cqw;
   --item-y: 103.95cqw;
-  --item-w: 43.75cqw;
-  --item-h: 23.68cqw;
 }
 
 .home-timeline__photo {
@@ -1374,56 +1425,48 @@ a {
 .home-timeline__year {
   position: absolute;
   z-index: 1;
-  bottom: 100%;
-  margin: 0 0 0.25em;
-  font: 500 max(13px, 2.9cqw) / 1 var(--font-body);
+  top: 0.35em;
+  right: 0.5em;
+  margin: 0;
+  color: #fff;
+  font: 500 max(13px, 2.63cqw) / 1 var(--font-body);
   letter-spacing: -0.03em;
 }
 
-.home-timeline__item--1 .home-timeline__year {
-  top: 0.35em;
-  right: 0.5em;
-  bottom: auto;
-  margin: 0;
-  color: #fff;
-}
-
-.home-timeline__item--2 .home-timeline__year {
-  left: 0;
-}
-
-.home-timeline__item--3 .home-timeline__year {
-  right: 0;
+/* The year (top right) and the whole caption (bottom) sit on their photo, over soft shades that
+   keep them readable. As in Figma: the year 46px, the text 28px */
+.home-timeline__photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(20, 14, 10, 0.5), transparent 30%),
+    linear-gradient(to top, rgba(20, 14, 10, 0.72), transparent 55%);
 }
 
 .home-timeline__caption {
   position: absolute;
-  color: #111;
-  font: 500 max(12px, 1.75cqw) / 1.02 var(--font-body);
-  letter-spacing: -0.03em;
-}
-
-.home-timeline__caption--over {
+  z-index: 1;
+  bottom: 5%;
   color: #fff;
+  font: 500 max(12px, 1.62cqw) / 0.98 var(--font-body);
+  letter-spacing: -0.04em;
 }
 
 .home-timeline__item--1 .home-timeline__caption {
-  bottom: 4%;
   left: 2.5%;
   width: 62%;
 }
 
 .home-timeline__item--2 .home-timeline__caption {
-  top: 90%;
-  right: 0;
+  right: 2.5%;
   width: 76%;
   text-align: right;
 }
 
 .home-timeline__item--3 .home-timeline__caption {
-  top: 83%;
-  left: 1.5%;
-  width: 56%;
+  left: 2.5%;
+  width: 60%;
 }
 
 .home-timeline__title {
@@ -1439,55 +1482,232 @@ a {
 .home-timeline__text span {
   display: block;
   margin-top: 0.2em;
-  color: #9a958e;
+  color: rgba(255, 255, 255, 0.82);
   font-weight: 400;
 }
 
-.home-timeline__caption--over .home-timeline__text span {
-  color: rgba(255, 255, 255, 0.82);
-}
-
-@media (max-width: 760px) {
-  .overlap {
-    --text-x: 5cqw;
-    --text-size: 6.6cqw;
-    --text-leading: 1;
-    --photo-x: 20cqw;
-    --photo-w: 75cqw;
-    --photo-h: 56cqw;
+/* Tablets (761–1023px): the scaled-down Figma layouts get too small here, so Weekly Specials and
+   Regional Flavours put their text beside the photo (nothing across its edge) and the timeline
+   stacks like on phones (see the 760px rules below, which these share) */
+@media (min-width: 761px) and (max-width: 1023px) {
+  .overlap--weekly,
+  .overlap--regional {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: 28px 40px;
     max-width: none;
+    aspect-ratio: auto;
+    padding: 64px max(1.25rem, 5vw);
   }
 
   .overlap--weekly {
-    --text-y: 22cqw;
-    --photo-y: 33cqw;
-    aspect-ratio: 1 / 1.1;
+    padding-top: 96px;
   }
 
-  .overlap--regional {
-    --text-y: 6cqw;
-    --photo-y: 17cqw;
-    aspect-ratio: 1 / 0.8;
+  .overlap__heading,
+  .overlap__text,
+  .overlap__photo,
+  .overlap__button {
+    position: static;
   }
 
   .overlap__heading {
-    top: 7cqw;
-    font-size: 8cqw;
+    grid-column: 1 / -1;
+    font-size: clamp(2.2rem, 5vw, 2.8rem);
+    line-height: 1.05;
+  }
+
+  .overlap__text {
+    font-size: clamp(1.35rem, 2.9vw, 1.75rem);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    white-space: normal;
+  }
+
+  .overlap--regional .overlap__text {
+    font-size: clamp(1.5rem, 3.3vw, 2rem);
+    line-height: 1.05;
+  }
+
+  .overlap__text > span {
+    display: inline;
+  }
+
+  .overlap__gap {
+    word-spacing: normal;
+  }
+
+  .overlap__photo {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 597 / 442;
   }
 
   .overlap__button {
-    top: 94cqw;
-    right: 5cqw;
-    left: auto;
+    grid-column: 2;
+    justify-self: end;
+    min-height: 44px;
+    font-size: 15px;
   }
 
   .overlap__stat {
-    right: 1.5cqw;
-    bottom: 1.5cqw;
-    font-size: 4.8cqw;
+    right: 14px;
+    bottom: 10px;
+    font-size: clamp(1.3rem, 2.8vw, 1.7rem);
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45);
   }
 
-  /* On phones the photos stack, still alternating sides */
+  .home-timeline {
+    padding: 56px max(1.25rem, 5vw) 88px;
+  }
+
+  .home-timeline__stage {
+    aspect-ratio: auto;
+  }
+
+  .home-timeline__lines {
+    display: none;
+  }
+
+  .home-timeline__list {
+    display: grid;
+    gap: 56px;
+  }
+
+  .home-timeline__item,
+  .home-timeline__item--1,
+  .home-timeline__item--2,
+  .home-timeline__item--3 {
+    position: relative;
+    top: auto;
+    left: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 62%;
+    height: auto;
+  }
+
+  .home-timeline__item--1,
+  .home-timeline__item--3 {
+    justify-self: end;
+  }
+
+  .home-timeline__year {
+    font-size: 22px;
+  }
+
+  .home-timeline__photo {
+    position: relative;
+    order: 1;
+    aspect-ratio: 577 / 384;
+  }
+
+  .home-timeline__item .home-timeline__caption {
+    position: static;
+    order: 2;
+    width: auto;
+    color: #111;
+    font-size: 17px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    text-align: left;
+  }
+
+  .home-timeline__item .home-timeline__text span {
+    color: #8a857e;
+  }
+
+  /* only the year is on the photo here */
+  .home-timeline__photo::after {
+    background: linear-gradient(to bottom, rgba(20, 14, 10, 0.5), transparent 34%);
+  }
+}
+
+/* Below the desktop size the fact lines' tight Figma tracking squeezes the words together */
+@media (max-width: 1279px) {
+  .fact__support {
+    letter-spacing: -0.035em;
+  }
+}
+
+@media (max-width: 760px) {
+  .fact__support {
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+}
+
+@media (max-width: 760px) {
+  /* Phones: no text across the photo's edge. Heading, text, photo and button one under the other,
+     the text in black and whole; the 10,000+ stays on the photo, where it's always readable. */
+  .overlap--weekly,
+  .overlap--regional {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(20px, 6vw, 28px);
+    max-width: none;
+    aspect-ratio: auto;
+    padding: 48px 20px;
+  }
+
+  .overlap--weekly {
+    padding-top: clamp(56px, 16vw, 72px);
+  }
+
+  .overlap__heading,
+  .overlap__text,
+  .overlap__photo,
+  .overlap__button {
+    position: static;
+  }
+
+  .overlap__heading {
+    align-self: stretch;
+    font-size: clamp(1.9rem, 8.4vw, 2.5rem);
+    line-height: 1.05;
+  }
+
+  .overlap__text {
+    font-size: clamp(1.3rem, 5.8vw, 1.65rem);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    white-space: normal;
+  }
+
+  .overlap__text > span {
+    display: inline;
+  }
+
+  .overlap__gap {
+    word-spacing: normal;
+  }
+
+  .overlap__photo {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 597 / 442;
+  }
+
+  .overlap__button {
+    align-self: flex-end;
+  }
+
+  .overlap__stat {
+    right: 12px;
+    bottom: 10px;
+    font-size: clamp(1.15rem, 5.4vw, 1.5rem);
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45);
+  }
+
+  /* On phones the photos stack, still alternating sides: the year above each photo and its text
+     whole underneath (nothing across the photo's edge) */
   .home-timeline {
     padding: 40px 20px 72px;
   }
@@ -1502,8 +1722,7 @@ a {
 
   .home-timeline__list {
     display: grid;
-    gap: 96px;
-    padding-top: 22px;
+    gap: 44px;
   }
 
   .home-timeline__item,
@@ -1513,9 +1732,11 @@ a {
     position: relative;
     top: auto;
     left: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
     width: 84%;
     height: auto;
-    aspect-ratio: 1.5;
   }
 
   .home-timeline__item--1,
@@ -1527,14 +1748,38 @@ a {
     font-size: 15px;
   }
 
-  .home-timeline__caption {
-    font-size: 13px;
+  .home-timeline__photo {
+    position: relative;
+    order: 1;
+    aspect-ratio: 577 / 384;
+  }
+
+  .home-timeline__item .home-timeline__caption {
+    position: static;
+    order: 2;
+    width: auto;
+    color: #111;
+    font-size: 14px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    text-align: left;
+  }
+
+  .home-timeline__item .home-timeline__text span {
+    color: #8a857e;
+  }
+
+  /* only the year is on the photo here */
+  .home-timeline__photo::after {
+    background: linear-gradient(to bottom, rgba(20, 14, 10, 0.5), transparent 34%);
   }
 }
 
-/* Menu: five tiles */
+/* Menu, after the design: five tall pictures (grey until the client's photos arrive) with the
+   category's name on them, a line and an arrow under each, "View Full Menu" at the bottom right.
+   Sizes from the design at 1728px wide. */
 .home-menu {
-  padding: clamp(56px, 7vw, 120px) max(1.25rem, 8vw);
+  padding: clamp(56px, 6vw, 104px) max(1.25rem, 2.8vw);
   background: #fff;
   color: #000;
   text-align: center;
@@ -1542,56 +1787,161 @@ a {
 
 .home-menu__title {
   margin: 0;
-  font: 500 clamp(1.9rem, 3.4vw, 3.25rem) / 1 var(--font-heading);
-  letter-spacing: -0.03em;
+  font: 500 clamp(2rem, 3.76vw, 4.06rem) / 1 var(--font-heading);
+  letter-spacing: -0.02em;
   text-transform: uppercase;
 }
 
 .home-menu__intro {
-  margin: 0.8em 0 0;
-  color: #6f6a64;
-  font: 400 clamp(16px, 1.4vw, 20px) / 1.4 var(--font-body);
+  margin: 0.35em 0 0;
+  color: #8c8780;
+  font: 500 clamp(16px, 1.62vw, 28px) / 1.2 var(--font-body);
+  letter-spacing: -0.02em;
+}
+
+.home-menu__intro:lang(en) {
+  text-transform: capitalize;
 }
 
 .home-menu__tiles {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(12px, 1.4vw, 24px);
-  margin: clamp(32px, 4vw, 60px) 0;
+  gap: clamp(12px, 2.8vw, 48px);
+  margin: clamp(36px, 5.8vw, 100px) 0 clamp(28px, 4.5vw, 80px);
   padding: 0;
   list-style: none;
   text-align: left;
 }
 
-.home-menu__tile {
-  padding: clamp(20px, 2vw, 32px) clamp(16px, 1.6vw, 26px);
-  border-radius: 6px;
-  background: var(--home-cream);
+.home-menu__card {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.1vw, 19px);
+  color: inherit;
+  text-decoration: none;
 }
 
-.home-menu__tile h3 {
-  margin: 0 0 10px;
-  font: 500 clamp(1.1rem, 1.5vw, 1.4rem) / 1.15 var(--font-heading);
-  letter-spacing: -0.01em;
+.home-menu__photo {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  aspect-ratio: 288 / 399;
+  overflow: hidden;
+  background: #dcdcdc;
 }
 
-.home-menu__tile p {
+.home-menu__photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.home-menu__card:hover .home-menu__photo img {
+  transform: scale(1.04);
+}
+
+.home-menu__name {
+  position: relative;
   margin: 0;
-  color: #6f6a64;
-  font: 400 15px/1.45 var(--font-body);
+  padding: 0 0.45em 0.6em;
+  color: #fff;
+  font: 400 clamp(16px, 1.74vw, 30px) / 0.9 var(--font-body);
+  letter-spacing: -0.04em;
 }
 
-/* "Did you know?": the support line and link under the fact */
+.home-menu__about {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.home-menu__about > span:first-child {
+  max-width: 11em;
+  font: 500 clamp(12px, 1.04vw, 18px) / 1.05 var(--font-body);
+  letter-spacing: -0.04em;
+}
+
+.home-menu__arrow {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: clamp(40px, 3.7vw, 64px);
+  height: clamp(28px, 2.6vw, 45px);
+  border: 1px solid #000;
+  border-radius: 999px;
+  font-size: clamp(14px, 1.2vw, 20px);
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.home-menu__card:hover .home-menu__arrow {
+  background: #000;
+  color: #fff;
+}
+
+.home-menu__all {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  width: fit-content;
+  min-height: max(40px, 3.07vw);
+  margin-left: auto;
+  padding: 0 max(16px, 1.45vw);
+  border: 1px solid #dcdad6;
+  border-radius: 999px;
+  color: #000;
+  font: 500 clamp(14px, 1.27vw, 22px) / 1 var(--font-body);
+  text-decoration: none;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.home-menu__all:hover {
+  background: #000;
+  color: #fff;
+}
+
+/* "Did you know?": the support line, as in Figma (General Sans Medium 40px, 42px line height,
+   -3px, title case in English, in a 602px box), and the button under it */
 .fact__support {
-  max-width: 26em;
-  margin: 1.2em 0 0;
-  color: #6f6a64;
-  font: 400 clamp(16px, 1.4vw, 20px) / 1.45 var(--font-body);
+  max-width: 15.05em;
+  margin: 1.3em 0 0;
+  color: #838383;
+  font: 500 clamp(17px, 2.315vw, 40px) / 1.05 var(--font-body);
+  letter-spacing: -0.075em;
+}
+
+.fact__support:lang(en) {
+  text-transform: capitalize;
 }
 
 .fact__link {
-  display: inline-block;
-  margin-top: 1.2em;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  width: fit-content;
+  min-height: max(40px, 3.07vw);
+  margin-top: clamp(16px, 1.6vw, 28px);
+  padding: 0 max(16px, 1.45vw);
+  border: 1px solid #dcdad6;
+  border-radius: 999px;
+  color: #000;
+  font: 500 clamp(14px, 1.27vw, 22px) / 1 var(--font-body);
+  text-decoration: none;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.fact__link:hover {
+  background: #000;
+  color: #fff;
 }
 
 .reviews__all {
@@ -1599,22 +1949,39 @@ a {
   text-align: center;
 }
 
+/* Tablets and small laptops: the five cards become a row to swipe through, three in view and the
+   next one peeking in (phones: see the 760px rules) */
 @media (max-width: 1100px) {
   .home-menu__tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex;
+    gap: 16px;
+    margin-right: calc(-1 * max(1.25rem, 2.8vw));
+    margin-left: calc(-1 * max(1.25rem, 2.8vw));
+    padding: 0 max(1.25rem, 2.8vw) 6px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: max(1.25rem, 2.8vw);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
   }
 
-  /* the fifth tile across both columns */
-  .home-menu__tile:last-child {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (max-width: 760px) {
-  .home-menu__tiles {
-    grid-template-columns: minmax(0, 1fr);
+  .home-menu__tiles::-webkit-scrollbar {
+    display: none;
   }
 
+  .home-menu__tile {
+    flex: 0 0 29%;
+    scroll-snap-align: start;
+  }
+
+  .home-menu__name {
+    font-size: 22px;
+  }
+
+  .home-menu__about > span:first-child {
+    font-size: 14px;
+    letter-spacing: -0.02em;
+  }
 }
 
 /* About page, laid out after its design: a hero over giant letters, the story on photos along
@@ -1936,6 +2303,26 @@ a {
   .about-story__photo img,
   .about-story__photo figcaption {
     transition: none;
+  }
+}
+
+/* Tablets: the photos keep their spots on the circle, but each caption sits under its photo in
+   dark text (too small to read on the photo at this size) */
+@media (min-width: 761px) and (max-width: 1023px) {
+  .about-story__photo img {
+    opacity: 1;
+    filter: none;
+  }
+
+  .about-story__photo figcaption {
+    position: static;
+    max-width: none;
+    margin-top: 8px;
+    color: #3d3a36;
+    font-size: 14px;
+    font-weight: 500;
+    text-shadow: none;
+    opacity: 1;
   }
 }
 
@@ -2284,10 +2671,29 @@ a {
   background: var(--bcc-espresso);
 }
 
+.enquiry-form__send:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
 .enquiry-form__note {
   margin: -6px 0 0;
   color: #8c8780;
   font-size: 13px;
+}
+
+.enquiry-form__note.is-sent {
+  color: #2f6b3a;
+  font-weight: 500;
+}
+
+.enquiry-form__note.is-error {
+  color: #b3261e;
+  font-weight: 500;
+}
+
+.enquiry-form input[aria-invalid='true'] {
+  border-color: #b3261e;
 }
 
 @media (max-width: 760px) {
@@ -3047,19 +3453,14 @@ a {
 }
 
 .footer-brand__name {
-  display: flex;
-  align-items: center;
-  gap: 16px;
   margin-top: 4px;
-  font-family: var(--font-heading);
-  font-size: 27px;
-  font-weight: 600;
-  line-height: 48px;
-  color: var(--bcc-cream);
 }
 
-.footer-brand__name svg {
-  flex: none;
+.footer-brand__name img {
+  display: block;
+  width: 253px;
+  max-width: 100%;
+  height: auto;
 }
 
 .footer-brand__tagline {
@@ -3512,6 +3913,118 @@ a {
   }
 }
 
+/* Google reviews: long ones are cut after a few lines (the whole review is one tap away on
+   Google); the narrow notes and the wide sixth allow more lines */
+.review-card__quote {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--quote-lines, 6);
+  line-clamp: var(--quote-lines, 6);
+}
+
+.review-card--1,
+.review-card--3,
+.review-card--5,
+.review-card--6 {
+  --quote-lines: 9;
+}
+
+.review-card--2,
+.review-card--4 {
+  --quote-lines: 8;
+}
+
+.review-card__stars-off {
+  opacity: 0.25;
+}
+
+img.review-card__avatar {
+  object-fit: cover;
+}
+
+.review-card a {
+  color: inherit;
+}
+
+.review-card__name,
+.review-card__source,
+.review-card__report {
+  text-decoration: none;
+}
+
+.review-card a:hover {
+  text-decoration: underline;
+}
+
+.review-card__report {
+  color: #8a7d74;
+}
+
+/* Under the notes: BCC's Google rating and the buttons to write or read reviews */
+.reviews__google {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px 24px;
+}
+
+.reviews__score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 10px;
+  margin: 0;
+  color: #5a4a44;
+  font-size: 14px;
+}
+
+.reviews__score strong {
+  color: var(--reviews-ink);
+  font: 600 30px / 1 var(--font-heading);
+}
+
+.reviews__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.reviews__actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--reviews-ink);
+  border-radius: 999px;
+  color: var(--reviews-ink);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: opacity 0.15s;
+}
+
+.reviews__actions a:first-child {
+  background: var(--reviews-ink);
+  color: #f5f0e8;
+}
+
+.reviews__actions a:hover {
+  opacity: 0.85;
+}
+
+.reviews__source {
+  max-width: 720px;
+  margin: -8px auto 0;
+  color: #8c8780;
+  font-size: 13px;
+  text-align: center;
+}
+
 /* Catering, after its design */
 .catering-page {
   --cat-red: #a32f1f;
@@ -3659,7 +4172,16 @@ a {
   display: none;
 }
 
-@media (min-width: 761px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+/* Tablets: the four steps two by two */
+@media (min-width: 761px) and (max-width: 1023px) {
+  .cat-wheel__items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 40px;
+  }
+}
+
+/* From laptop size (on tablets its labels get too small) */
+@media (min-width: 1024px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
   /* The extra height is the scrolling that turns the wheel */
   .cat-curation {
     height: 320svh;
@@ -4814,9 +5336,30 @@ a {
 
 /* Touch screens have no hover: without this, a tapped button or card stays in its hover look */
 @media (hover: none) {
+  .fact__link:hover,
+  .home-menu__all:hover {
+    background: transparent;
+    color: #000;
+  }
+
+  .home-menu__card:hover .home-menu__arrow {
+    background: transparent;
+    color: inherit;
+  }
+
+  .home-menu__card:hover .home-menu__photo img {
+    transform: none;
+  }
+
   .home-button:hover,
   .hero__order:hover {
     transform: none;
+  }
+
+  /* No sticky outline after a tap */
+  .hero__order:hover {
+    background: #fff;
+    color: var(--bcc-espresso);
   }
 
   .site-header__order:hover {
@@ -5091,11 +5634,12 @@ a {
 
   .hero__subline {
     max-width: 22em;
-    font-size: 16px;
+    font-size: 17px;
+    line-height: 1.3;
   }
 
   .hero__order {
-    padding: 16px 34px;
+    padding: 17px 36px;
   }
 
   /* Namaste: every greeting stays on screen, in its own phone layout around NAMASTE! */
@@ -5114,13 +5658,11 @@ a {
   }
 
   .namaste__word {
-    top: calc(var(--y-m) * 1%);
-    left: calc(var(--cx-m) * 1%);
     font-size: clamp(15px, 4.4cqw, 24px);
   }
 
   .namaste__word--main {
-    width: 46%;
+    font-size: 9.4cqw;
   }
 
   .namaste__tip:not(.namaste__tip--m-start, .namaste__tip--m-end) {
@@ -5154,35 +5696,38 @@ a {
     font-size: 14px;
   }
 
-  /* Timeline: a soft shade keeps the white captions readable on the light photo */
-  .home-timeline__photo::after {
-    content: '';
-    position: absolute;
-    inset: 38% 0 0;
-    background: linear-gradient(to top, rgba(20, 14, 10, 0.68), transparent);
-  }
-
-  .home-timeline__photo .home-timeline__caption {
-    z-index: 1;
-  }
-
-  /* Menu tiles two by two (the fifth across both) */
+  /* Menu: the cards become a row to swipe through, the next one peeking in */
   .home-menu {
     padding: 56px 20px;
   }
 
   .home-menu__tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    margin: 28px 0;
+    display: flex;
+    gap: 12px;
+    margin: 28px -20px 24px;
+    padding: 0 20px 6px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 20px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .home-menu__tiles::-webkit-scrollbar {
+    display: none;
   }
 
   .home-menu__tile {
-    padding: 16px 14px;
+    flex: 0 0 min(62%, 240px);
+    scroll-snap-align: start;
   }
 
-  .home-menu__tile p {
-    font-size: 13.5px;
+  .home-menu__name {
+    font-size: 22px;
+  }
+
+  .home-menu__about > span:first-child {
+    font-size: 14px;
   }
 
   .home-button {
@@ -5209,6 +5754,7 @@ a {
 
   .fact__title {
     font-size: clamp(1.9rem, 8.6vw, 2.6rem);
+    line-height: 0.85;
   }
 
   /* About page: captions always readable, under their photos */
@@ -5572,10 +6118,8 @@ a {
     font-size: 13px;
   }
 
-  .footer-brand__name {
-    gap: 10px;
-    font-size: 21px;
-    line-height: 1.2;
+  .footer-brand__name img {
+    width: 200px;
   }
 
   .footer-brand__tagline {
@@ -5585,16 +6129,7 @@ a {
   }
 
   .footer-links {
-    gap: 2px;
     line-height: 24px;
-  }
-
-  .footer-links a,
-  .footer-links span,
-  .footer-brand__contact a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 36px;
   }
 
   .newsletter {
@@ -5626,6 +6161,95 @@ a {
 
   .chat-quick button,
   .chat-suggestions button {
-    min-height: 40px;
+    min-height: 44px;
+  }
+}
+
+/* Phones, tablets and touch screens: everything you tap is at least 44px tall. Pills and buttons
+   simply get taller; small text links keep their look and get a larger invisible tap area (::after).
+   Desktop with a mouse (1024px and up) keeps the design as it is. */
+@media (max-width: 1023px), (pointer: coarse) {
+  .fact__link,
+  .home-menu__all,
+  .overlap__button,
+  .cat-occasion a,
+  .journal-insta__profile a,
+  .site-header__toggle {
+    min-height: 44px;
+  }
+
+  .wordmark {
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  .about__link,
+  .ws-hero__back a,
+  .contact-hero__crumbs a,
+  .contact-map__card a,
+  .review-card__source,
+  .lang-switch a,
+  .legal-links a,
+  .footer-instagram a,
+  .footer-brand__address a,
+  .container.page p > a:only-child {
+    position: relative;
+  }
+
+  .about__link::after,
+  .ws-hero__back a::after,
+  .contact-hero__crumbs a::after,
+  .contact-map__card a::after,
+  .review-card__source::after,
+  .lang-switch a::after,
+  .legal-links a::after,
+  .footer-instagram a::after,
+  .footer-brand__address a::after,
+  .container.page p > a:only-child::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: -4px;
+    left: -4px;
+    min-height: 44px;
+    height: 100%;
+    transform: translateY(-50%);
+  }
+
+  /* DE and EN sit side by side: their tap areas meet but don't overlap */
+  .lang-switch a::after {
+    right: 0;
+    left: 0;
+  }
+
+  /* Order & Contact: the address (two lines), email and phone */
+  .contact-hero__address a {
+    display: inline-block;
+    padding: 2px 0;
+  }
+
+  .contact-reach__lines a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  /* Footer lists: one comfortable row per link */
+  .footer-links {
+    gap: 0;
+  }
+
+  .footer-links a,
+  .footer-links span,
+  .footer-brand__contact a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .review-card__source,
+  .thali-card__badge,
+  .ws-hero__badge {
+    font-size: 12px;
   }
 }

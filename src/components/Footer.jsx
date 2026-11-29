@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { useT } from '../i18n.js'
 import { hoursLines, siteInfo, whatsappUrl } from '../siteInfo.js'
 import LanguageSwitch from './LanguageSwitch.jsx'
-import LogoMark from './LogoMark.jsx'
+import logo from '../assets/logo/logo.png'
 
 const currentYear = new Date().getFullYear()
 
@@ -49,8 +49,7 @@ export default function Footer() {
         <div className="site-footer__grid">
           <div className="footer-brand" data-reveal="up">
             <p className="footer-brand__name">
-              <LogoMark />
-              {name}
+              <img src={logo} width="253" height="82" alt={name} loading="lazy" />
             </p>
             <p className="footer-brand__tagline">{t(brandLine)}</p>
             <p className="footer-instagram">
@@ -86,9 +85,6 @@ export default function Footer() {
           <nav className="footer-col" aria-labelledby="footer-order" data-reveal="up" style={{ '--reveal-delay': '0.16s' }}>
             <h2 id="footer-order">{t({ de: 'Bestellen', en: 'Order' })}</h2>
             <ul className="footer-links">
-              <li>
-                <ExternalLink href={orderLinks.webshop}>{t({ de: 'Webshop (Abholung)', en: 'Web shop (pickup)' })}</ExternalLink>
-              </li>
               <li>
                 <ExternalLink href={orderLinks.wolt}>Wolt</ExternalLink>
               </li>

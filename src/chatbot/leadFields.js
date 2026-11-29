@@ -1,5 +1,6 @@
-// What the chat collects for a catering request or a complaint, in the order the email to the team
-// lists it. Used by the chat's questions (intake.js) and the email (netlify/functions/chat-lead.js).
+// What the chat collects for a catering request or a complaint, and what the website's two forms
+// send (EnquiryForm.jsx), in the order the email to the team lists it. Used by the chat's questions
+// (intake.js), the forms and the email (netlify/functions/chat-lead.js).
 export const leadFields = {
   catering: [
     { id: 'event', label: 'Event type' },
@@ -24,5 +25,20 @@ export const leadFields = {
     { id: 'name', label: 'Name' },
     { id: 'email', label: 'Email' },
     { id: 'phone', label: 'Phone' },
+  ],
+  // The form on the Catering page
+  cateringForm: [
+    { id: 'name', label: 'Name' },
+    { id: 'contact', label: 'Phone / email' },
+    { id: 'guests', label: 'Approximate guests' },
+    { id: 'location', label: 'Location' },
+    { id: 'message', label: 'Other preferences', long: true },
+  ],
+  // The form on Order & Contact
+  contactForm: [
+    { id: 'name', label: 'Name' },
+    { id: 'contact', label: 'Phone / email' },
+    { id: 'topic', label: 'Topic' },
+    { id: 'message', label: 'Message', long: true },
   ],
 }

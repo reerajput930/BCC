@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { useLanguage, useT } from '../i18n.js'
 import LanguageSwitch from './LanguageSwitch.jsx'
+import logo from '../assets/logo/logo.png'
 
 // As in the content plan: the logo leads home, then the pages (Home first, as in the designs),
 // the order button and DE / EN
@@ -94,8 +95,8 @@ export default function Header() {
     <header className={`site-header${variant}${states}`}>
       <div className="site-header__inner">
         <Link to={pathTo('home')} className="wordmark" onClick={closeMenu}>
-          <span className="wordmark__main">Beyond</span>
-          <span className="wordmark__sub">Chai &amp; Curry</span>
+          {/* 555px wide, shown at 139px: sharp on every screen */}
+          <img src={logo} width="139" height="45" alt="Beyond Chai & Curry" />
         </Link>
         {/* Always visible, also on phones where the rest of the nav folds away */}
         <LanguageSwitch className="site-header__lang" />

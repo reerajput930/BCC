@@ -1,5 +1,6 @@
-// Emails a catering request or complaint from the website chat to the team. Runs on Netlify, and
-// inside the Vite dev server locally (vite.config.js). Settings: see .env.example.
+// Emails a catering request or complaint from the website chat, or a message from the website's
+// Catering and Contact forms, to the team. Runs on Netlify, and inside the Vite dev server locally
+// (vite.config.js). Settings: see .env.example.
 // The recipient is only set here on the server, so visitors can't send mail anywhere else.
 import { randomBytes } from 'node:crypto'
 import nodemailer from 'nodemailer'
@@ -7,17 +8,19 @@ import { leadFields } from '../../src/chatbot/leadFields.js'
 
 const MAX_BODY = 12_000
 const MAX_VALUE = 500
+const MAX_LONG = 3000 // a form's message
 const LIMIT = 5 // emails per visitor…
 const WINDOW_MS = 10 * 60 * 1000 // …in this time. Best effort: each server instance counts on its own
 const recent = new Map()
 
 const validEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)
-const clean = (value) =>
+const validPhone = (value) => (value.match(/\d/g) ?? []).length >= 6 && /^[\d\s+()/.-]+$/.test(value)
+const clean = (value, max = MAX_VALUE) =>
   typeof value === 'string'
     ? value
-        .replace(/\p{Cc}+/gu, ' ')
+        .replace(/\p{Cc}+/gu, (match) => (max > MAX_VALUE && /^[\r\n]+$/.test(match) ? '\n' : ' ')) // a message keeps its line breaks
         .trim()
-        .slice(0, MAX_VALUE)
+        .slice(0, max)
     : ''
 
 const json = (status, body) =>
@@ -46,14 +49,25 @@ function sameSite(request) {
   }
 }
 
+const isForm = (kind) => kind === 'cateringForm' || kind === 'contactForm'
+
 // Only the known fields, cleaned. A finished request must have a name and an email or phone number.
-// Someone who asked for a person part-way through may not have given them yet.
+// Someone who asked for a person part-way through may not have given them yet. A form sends
+// reason 'form' and one "phone or email" field.
 function readLead(body) {
   const fields = leadFields[body?.kind]
-  if (!fields || !['approved', 'complete', 'human'].includes(body.reason)) return null
-  const values = Object.fromEntries(fields.map(({ id }) => [id, clean(body.answers?.[id])]))
+  const reasons = isForm(body?.kind) ? ['form'] : ['approved', 'complete', 'human']
+  if (!fields || !reasons.includes(body.reason)) return null
+  const values = Object.fromEntries(
+    fields.map(({ id, long }) => [id, clean(body.answers?.[id], long ? MAX_LONG : MAX_VALUE)]),
+  )
   if (!Object.values(values).some(Boolean)) return null
-  const reachable = validEmail(values.email) || values.phone
+  if (isForm(body.kind)) {
+    if (!values.name || !(validEmail(values.contact) || validPhone(values.contact))) return null
+    if (body.kind === 'contactForm' && !values.message) return null
+    values.email = validEmail(values.contact) ? values.contact : ''
+  }
+  const reachable = validEmail(values.email) || values.phone || values.contact
   if (body.reason !== 'human' && !(values.name && reachable)) return null
   return {
     kind: body.kind,
@@ -66,6 +80,11 @@ function readLead(body) {
 }
 
 function subjectFor({ kind, reason, urgent, values }, reference) {
+  if (kind === 'cateringForm') {
+    const about = [values.guests && `${values.guests} guests`, values.location].filter(Boolean).join(', ')
+    return `[BCC Catering] Website form – ${values.name}${about ? `, ${about}` : ''} (${reference})`
+  }
+  if (kind === 'contactForm') return `[BCC Contact] ${values.topic || 'Message'} – ${values.name} (${reference})`
   const tag = kind === 'catering' ? 'BCC Catering' : 'BCC Complaint'
   const flag = urgent ? 'URGENT – ' : ''
   const about =
@@ -83,6 +102,22 @@ function bodyFor(lead, reference) {
     dateStyle: 'medium',
     timeStyle: 'short',
   })
+  if (isForm(kind)) {
+    return [
+      kind === 'cateringForm' ? 'New catering enquiry from the website form' : 'New message from the website contact form',
+      '',
+      `Reference: ${reference}`,
+      'Status: NEW – awaiting a reply from BCC',
+      `Received: ${received} (Stuttgart time)`,
+      `Customer language: ${lang}`,
+      '',
+      ...fields.map(({ id, label, long }) =>
+        long ? `${label}:\n${values[id] || '(not given)'}` : `${label}: ${values[id] || '(not given)'}`,
+      ),
+      '',
+      'Sent from the website form. Nothing has been quoted, booked or confirmed yet.',
+    ].join('\n')
+  }
   const status =
     reason === 'human'
       ? 'Customer asked to talk to a person. Details may be incomplete.'
@@ -123,12 +158,15 @@ export default async function chatLead(request) {
   } catch {
     return json(400, { error: 'Invalid request' })
   }
+  // A form's hidden "website" field is only ever filled in by spam bots: pretend it worked
+  if (isForm(body?.kind) && body.answers?.website) return json(200, { reference: 'BCC-000000' })
   const lead = readLead(body)
   if (!lead) return json(400, { error: 'Invalid request' })
 
-  if (overLimit(request.headers.get('x-nf-client-connection-ip') ?? 'local')) {
-    return json(429, { error: 'Too many requests' })
-  }
+  // On Netlify every request carries the visitor's address; locally (no address) there's no limit,
+  // so testing the chat doesn't lock you out
+  const visitor = request.headers.get('x-nf-client-connection-ip')
+  if (visitor && overLimit(visitor)) return json(429, { error: 'Too many requests' })
 
   const reference = `BCC-${randomBytes(3).toString('hex').toUpperCase()}`
   const port = Number(SMTP_PORT)
@@ -140,14 +178,14 @@ export default async function chatLead(request) {
   })
   try {
     await mailer.sendMail({
-      from: `"BCC Website Chat" <${SMTP_USER}>`,
+      from: `"${isForm(lead.kind) ? 'BCC Website Form' : 'BCC Website Chat'}" <${SMTP_USER}>`,
       to: CHAT_EMAIL_TO,
       replyTo: validEmail(lead.values.email) ? lead.values.email : undefined,
       subject: subjectFor(lead, reference),
       text: bodyFor(lead, reference),
     })
   } catch (error) {
-    console.error(`Chat email failed: ${error.message}`)
+    console.error(`Website email failed: ${error.message}`)
     return json(502, { error: 'Email failed' })
   }
   return json(200, { reference })

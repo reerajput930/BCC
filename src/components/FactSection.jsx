@@ -22,7 +22,7 @@ export default function FactSection({ id, title, text, link, image, imageAlt = '
         {text && <p className="fact__support">{text}</p>}
         {link && (
           <Link className="fact__link" to={link.to}>
-            {link.label}
+            {link.label} <span aria-hidden="true">→</span>
           </Link>
         )}
       </div>

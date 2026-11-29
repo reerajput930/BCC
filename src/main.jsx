@@ -1,9 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 // Fonts are bundled with the site (not loaded from Google) to keep visitors' IPs away from third
-// parties. Clash Display and General Sans are in src/assets/fonts (see index.css); this one is
-// only for the BEYOND logo.
-import '@fontsource/cormorant-garamond/600.css'
+// parties: Clash Display and General Sans, in src/assets/fonts (see index.css).
 import './index.css'
 import App from './App.jsx'
 

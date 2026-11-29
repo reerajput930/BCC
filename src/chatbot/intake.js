@@ -259,10 +259,8 @@ const flows = {
         label: { en: 'Ordered through', de: 'Bestellt über' },
         ask: { en: 'Where did you place the order?', de: 'Wo haben Sie bestellt?' },
         options: [
-          { en: 'Web shop', de: 'Webshop' },
           { en: 'Wolt', de: 'Wolt' },
           { en: 'Uber Eats', de: 'Uber Eats' },
-          { en: 'Lieferando', de: 'Lieferando' },
           { en: 'Phone or direct', de: 'Telefon oder direkt' },
         ],
       },

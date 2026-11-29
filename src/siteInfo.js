@@ -60,8 +60,11 @@ export const siteInfo = {
   },
   // DEMO: the chat bot's order button opens Wolt's homepage until the client confirms the real link
   chatOrderUrl: 'https://wolt.com/',
-  // TO CONFIRM: link to all Google reviews (null: the "read all reviews" line shows without a link)
-  googleReviews: null,
+  // BCC on Google Maps (place ID ChIJBUr5SKjdmUcR376lW1yh-xw): all its reviews, and the form to
+  // write one. The Reviews section on Home links to both.
+  googleReviews:
+    'https://www.google.com/maps/search/?api=1&query=Beyond%20Chai%20and%20Curry%2C%20M%C3%B6hringer%20Landstra%C3%9Fe%2095%2C%20Stuttgart&query_place_id=ChIJBUr5SKjdmUcR376lW1yh-xw',
+  googleWriteReview: 'https://search.google.com/local/writereview?placeid=ChIJBUr5SKjdmUcR376lW1yh-xw',
 }
 
 const dayNames = {

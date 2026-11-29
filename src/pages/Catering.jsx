@@ -4,7 +4,9 @@ import { useT } from '../i18n.js'
 import { siteInfo } from '../siteInfo.js'
 import EnquiryForm from '../components/EnquiryForm.jsx'
 import heroPhoto from '../assets/catering/hero.jpg'
+import heroPhotoSmall from '../assets/catering/hero-900.jpg'
 import corporatePhoto from '../assets/catering/corporate.jpg'
+import corporatePhotoSmall from '../assets/catering/corporate-800.jpg'
 import privatePhoto from '../assets/catering/private.jpg'
 import eventsPhoto from '../assets/catering/events.jpg'
 
@@ -93,6 +95,8 @@ const curation = [
 const occasions = [
   {
     photo: corporatePhoto,
+    // phones load the smaller copy
+    srcSet: `${corporatePhotoSmall} 800w, ${corporatePhoto} 1540w`,
     width: 1540,
     height: 872,
     wide: true,
@@ -161,10 +165,10 @@ const processSteps = [
 // How far apart the steps sit on the circle
 const STEP_ANGLE = (50 * Math.PI) / 180
 // Where the circle is used; the same condition is in index.css
-const WHEEL_SCREEN = '(min-width: 761px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)'
+const WHEEL_SCREEN = '(min-width: 1024px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)'
 
 // While the section is pinned, scrolling turns the steps around the circle: the current one sits
-// at its left edge, large and dark; the ones before and after are smaller and faded. On phones,
+// at its left edge, large and dark; the ones before and after are smaller and faded. On phones, tablets,
 // short screens and with reduced motion the CSS shows a plain list instead.
 function useCurationWheel(count) {
   const sectionRef = useRef(null)
@@ -236,7 +240,15 @@ export default function Catering() {
       />
 
       <section className="cat-hero" aria-labelledby="catering-title">
-        <img src={heroPhoto} width="1728" height="1086" alt="" fetchPriority="high" />
+        <img
+          src={heroPhoto}
+          srcSet={`${heroPhotoSmall} 900w, ${heroPhoto} 1728w`}
+          sizes="100vw"
+          width="1728"
+          height="1086"
+          alt=""
+          fetchPriority="high"
+        />
         <div className="cat-hero__content" data-reveal="up">
           <h1 id="catering-title">
             {t({ de: 'Jede Feier hat eine Geschichte.', en: 'Every gathering has a story.' })}
@@ -289,9 +301,17 @@ export default function Catering() {
       </section>
 
       <section className="cat-occasions" aria-label={t({ de: 'Wofür wir kochen', en: 'What we cater for' })}>
-        {occasions.map(({ photo, width, height, wide, title, text }) => (
+        {occasions.map(({ photo, srcSet, width, height, wide, title, text }) => (
           <article key={title.en} className={`cat-occasion${wide ? ' cat-occasion--wide' : ''}`} data-reveal="up">
-            <img src={photo} width={width} height={height} alt="" loading="lazy" />
+            <img
+              src={photo}
+              srcSet={srcSet}
+              sizes={srcSet ? '(max-width: 760px) calc(100vw - 40px), 92vw' : undefined}
+              width={width}
+              height={height}
+              alt=""
+              loading="lazy"
+            />
             <div className="cat-occasion__text">
               <h2>{t(title)}</h2>
               <p>{t(text)}</p>

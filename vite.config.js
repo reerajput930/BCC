@@ -1,13 +1,16 @@
+import { existsSync, readFileSync } from 'node:fs'
+import { parseEnv } from 'node:util'
 import react from '@vitejs/plugin-react'
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig } from 'vite'
 import chatLead from './netlify/functions/chat-lead.js'
 import instagramPosts from './netlify/functions/instagram-posts.js'
+import googleReviews from './netlify/functions/google-reviews.js'
 
 // The optional WhatsApp server (server/, port 3001) answers at /api
 const api = { '/api': 'http://localhost:3001' }
 
 // Netlify runs these after deploying; locally they run inside the dev server
-const functions = { 'chat-lead': chatLead, 'instagram-posts': instagramPosts }
+const functions = { 'chat-lead': chatLead, 'instagram-posts': instagramPosts, 'google-reviews': googleReviews }
 
 function netlifyFunctionsDev() {
   return {
@@ -35,10 +38,25 @@ function netlifyFunctionsDev() {
   }
 }
 
+// The functions' settings from .env, for the server side only (never sent to the browser). Read
+// straight from the files each time the dev server (re)starts, which it does by itself after .env
+// changes. Vite's own loadEnv prefers values already in process.env, so it would keep the ones
+// from the first start: a password added later would never arrive.
+const serverEnvPrefixes = ['SMTP_', 'CHAT_EMAIL_', 'INSTAGRAM_', 'GOOGLE_']
+
+function serverEnv(mode) {
+  const values = {}
+  for (const file of ['.env', '.env.local', `.env.${mode}`, `.env.${mode}.local`]) {
+    if (existsSync(file)) Object.assign(values, parseEnv(readFileSync(file, 'utf8')))
+  }
+  return Object.fromEntries(
+    Object.entries(values).filter(([key]) => serverEnvPrefixes.some((prefix) => key.startsWith(prefix))),
+  )
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
-  // Settings from .env, for the server side only (never sent to the browser)
-  Object.assign(process.env, loadEnv(mode, process.cwd(), ['SMTP_', 'CHAT_EMAIL_', 'INSTAGRAM_']))
+  Object.assign(process.env, serverEnv(mode))
   return {
     plugins: [react(), netlifyFunctionsDev()],
     server: { proxy: api },

@@ -48,7 +48,7 @@ function netlifyFunctionsDev() {
 // straight from the files each time the dev server (re)starts, which it does by itself after .env
 // changes. Vite's own loadEnv prefers values already in process.env, so it would keep the ones
 // from the first start: a password added later would never arrive.
-const serverEnvPrefixes = ['SMTP_', 'CHAT_EMAIL_', 'INSTAGRAM_', 'GOOGLE_']
+const serverEnvPrefixes = ['SMTP_', 'CHAT_EMAIL_', 'FEEDFRAMER_', 'GOOGLE_']
 
 function serverEnv(mode) {
   const values = {}

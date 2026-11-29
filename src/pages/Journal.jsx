@@ -14,7 +14,7 @@ const intro = {
 }
 
 // The nine spots of the design's scattered grid (five columns), filled with the latest Instagram
-// posts (netlify/functions/instagram-posts.js). Spots without a post stay grey.
+// posts (netlify/functions/instagram-posts.js). Until there are posts, the spots show in grey.
 // captionSide: which side its caption lines up with; nudge: its small offset in the design
 const slots = [
   { col: 1, row: 1, captionSide: 'left' },
@@ -135,7 +135,7 @@ export default function Journal() {
         </div>
 
         <div className="journal-grid">
-          {slots.map(({ col, row, nudge, captionSide }, i) => {
+          {slots.slice(0, instagramPosts.length || slots.length).map(({ col, row, nudge, captionSide }, i) => {
             const post = instagramPosts[i]
             return (
               <figure

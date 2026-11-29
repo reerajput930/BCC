@@ -1,11 +1,11 @@
-// The latest Instagram posts for the Journal, from the official Instagram API. Runs on Netlify, and
-// inside the Vite dev server locally (vite.config.js). Needs INSTAGRAM_ACCESS_TOKEN (.env.example);
-// without it the Journal keeps its placeholders.
-// Photos are passed through this function, so visitors' browsers never contact Instagram (GDPR).
-// An image is only ever looked up by post id, never from a web address in the request.
-const API = 'https://graph.instagram.com/me/media'
-const FIELDS = 'id,caption,media_type,media_url,thumbnail_url,permalink'
-const POST_COUNT = 9 // the spots in the Journal's grid
+// The latest Instagram posts for the Journal, through Feedframer (feedframer.com), which BCC's
+// account is connected to. Runs on Netlify, and inside the Vite dev server locally
+// (vite.config.js). Needs FEEDFRAMER_API_KEY (.env.example); without it the Journal keeps its
+// placeholders. The key stays here on the server.
+// Photos are passed through this function, so visitors' browsers never contact Feedframer or
+// Instagram (GDPR). An image is only ever looked up by post id, never from an address in the request.
+const API = 'https://feedframer.com/api/v1/me'
+const POST_COUNT = 9 // the spots in the Journal's grid (Feedframer's free plan sends 6)
 const CACHE_MS = 30 * 60 * 1000
 const TIMEOUT_MS = 8000
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024
@@ -33,22 +33,22 @@ function shortCaption(text = '') {
   return line.length > 64 ? `${line.slice(0, 61).trimEnd()}…` : line
 }
 
-async function latestPosts(token) {
+async function latestPosts(key) {
   if (cached && Date.now() - cached.at < CACHE_MS) return cached.posts
   const url = new URL(API)
-  url.searchParams.set('fields', FIELDS)
-  url.searchParams.set('limit', '24')
-  url.searchParams.set('access_token', token)
+  // Feedframer only reads the key from the address, not from a header
+  url.searchParams.set('api_key', key)
+  url.searchParams.set('page[size]', String(POST_COUNT))
   const response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) })
-  if (!response.ok) throw new Error(`Instagram answered ${response.status}`)
-  const { data = [] } = await response.json()
+  if (!response.ok) throw new Error(`Feedframer answered ${response.status}`)
+  const { posts: data = [] } = await response.json()
   const posts = data
     .map((item) => ({
       id: String(item.id),
-      // Videos show their cover image. Instagram can leave media_url out (e.g. copyright flags).
-      source: item.media_type === 'VIDEO' ? item.thumbnail_url : item.media_url,
+      // Videos show their cover image
+      source: item.mediaType === 'VIDEO' ? item.thumbnailUrl : item.mediaUrl,
       permalink: item.permalink,
-      caption: shortCaption(item.caption),
+      caption: shortCaption(item.caption ?? ''),
     }))
     .filter(
       (post) =>
@@ -65,7 +65,7 @@ async function imageResponse(posts, id) {
   const response = await fetch(post.source, { signal: AbortSignal.timeout(TIMEOUT_MS) })
   const type = response.headers.get('content-type') ?? ''
   if (!response.ok || !type.startsWith('image/')) {
-    // Instagram's photo addresses expire: get fresh ones next time
+    // photo addresses can expire: get fresh ones next time
     cached = null
     return new Response(null, { status: 502 })
   }
@@ -76,12 +76,12 @@ async function imageResponse(posts, id) {
 
 export default async function instagramPosts(request) {
   if (request.method !== 'GET') return new Response(null, { status: 405 })
-  const token = process.env.INSTAGRAM_ACCESS_TOKEN
-  if (!token) return json({ posts: [] })
+  const key = process.env.FEEDFRAMER_API_KEY
+  if (!key) return json({ posts: [] })
 
   const imageId = new URL(request.url).searchParams.get('image')
   try {
-    const posts = await latestPosts(token)
+    const posts = await latestPosts(key)
     if (imageId) return await imageResponse(posts, imageId)
     return json(
       {
@@ -95,7 +95,7 @@ export default async function instagramPosts(request) {
       cacheHeaders,
     )
   } catch (error) {
-    console.error(`Instagram posts failed: ${error.message.replaceAll(token, '[token]')}`)
+    console.error(`Instagram posts failed: ${error.message.replaceAll(key, '[key]')}`)
     return imageId ? new Response(null, { status: 502 }) : json({ posts: [] })
   }
 }

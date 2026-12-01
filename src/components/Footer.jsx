@@ -66,7 +66,7 @@ export default function Footer() {
             <h2 id="footer-order">{t({ de: 'Bestellen', en: 'Order' })}</h2>
             <ul className="footer-links">
               <li>
-                <ExternalLink href={orderLinks.wolt}>Wolt</ExternalLink>
+                <ExternalLink href={siteInfo.orderUrl[lang]}>{t({ de: 'Online bestellen', en: 'Order online' })}</ExternalLink>
               </li>
               <li>
                 <ExternalLink href={orderLinks.uberEats}>Uber Eats</ExternalLink>

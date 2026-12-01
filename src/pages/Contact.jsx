@@ -61,12 +61,16 @@ function LocationMap() {
   )
 }
 
-// The ways to order: Wolt, Uber Eats, WhatsApp, phone
+// The ways to order: our Wolt ordering page, Uber Eats, WhatsApp, phone
 function OrderOptions() {
-  const { t } = useT()
+  const { t, lang } = useT()
   const { orderLinks, whatsapp, phone } = siteInfo
   const options = [
-    { name: 'Wolt', text: t({ de: 'Lieferung über Wolt.', en: 'Delivery with Wolt.' }), href: orderLinks.wolt },
+    {
+      name: t({ de: 'Online bestellen', en: 'Order online' }),
+      text: t({ de: 'Lieferung oder Abholung, über Wolt.', en: 'Delivery or pickup, through Wolt.' }),
+      href: siteInfo.orderUrl[lang],
+    },
     {
       name: 'Uber Eats',
       text: t({ de: 'Lieferung über Uber Eats.', en: 'Delivery with Uber Eats.' }),
@@ -123,8 +127,8 @@ export default function Contact() {
       <meta
         name="description"
         content={t({
-          de: 'Indisches Essen in Stuttgart-Vaihingen bestellen: über Wolt oder Uber Eats oder telefonisch. Abholpunkt, Öffnungszeiten und Kontakt.',
-          en: 'Order Indian food in Stuttgart-Vaihingen: with Wolt or Uber Eats, or by phone. Pickup point, opening hours and contact.',
+          de: 'Indisches Essen in Stuttgart-Vaihingen bestellen: online über Wolt oder Uber Eats oder telefonisch. Abholpunkt, Öffnungszeiten und Kontakt.',
+          en: 'Order Indian food in Stuttgart-Vaihingen: online through Wolt or Uber Eats, or by phone. Pickup point, opening hours and contact.',
         })}
       />
 

@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { chatConfig } from '../chatConfig.js'
-import { getReply, pause, typingTime } from '../chatReplies.js'
+import { getReply, pause, prepareReplies, typingTime } from '../chatReplies.js'
 import { useT } from '../i18n.js'
 import { siteInfo, whatsappUrl } from '../siteInfo.js'
 import { ChatBubbleIcon, CloseIcon, ReadTicksIcon, SendIcon, WhatsAppIcon } from './ChatIcons.jsx'
@@ -115,6 +115,8 @@ export default function ChatWidget() {
       frame = 0
       const lift = Math.max(0, window.innerHeight - dock.getBoundingClientRect().top)
       root.style.setProperty('--chat-lift', `${lift}px`)
+      // Wolt's floating order button rides up with it (index.css, #sf-floating-button-container)
+      document.documentElement.style.setProperty('--dock-lift', `${lift}px`)
     }
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update)
@@ -139,6 +141,8 @@ export default function ChatWidget() {
   useEffect(() => {
     document.documentElement.classList.toggle('chat-open', open)
     if (open) {
+      // the current menu, for answers about dishes
+      prepareReplies()
       // Focusing the text box on a phone would pop up the keyboard straight away.
       const target = window.matchMedia('(hover: hover) and (pointer: fine)').matches
         ? inputRef.current

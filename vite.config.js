@@ -5,6 +5,7 @@ import { defineConfig } from 'vite'
 import chatLead from './netlify/functions/chat-lead.js'
 import instagramPosts from './netlify/functions/instagram-posts.js'
 import mediumPosts from './netlify/functions/medium-posts.js'
+import woltMenu from './netlify/functions/wolt-menu.js'
 import googleReviews from './netlify/functions/google-reviews.js'
 
 // The optional WhatsApp server (server/, port 3001) answers at /api
@@ -15,6 +16,7 @@ const functions = {
   'chat-lead': chatLead,
   'instagram-posts': instagramPosts,
   'medium-posts': mediumPosts,
+  'wolt-menu': woltMenu,
   'google-reviews': googleReviews,
 }
 

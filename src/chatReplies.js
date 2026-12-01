@@ -4,6 +4,10 @@
 // the browser, to be emailed to the team. The widget sends `context` back with the next message,
 // so follow-ups like "how much is it?" and the guided questions work.
 import { afterSubmit, conversationReply } from './chatbot/intake.js'
+import { liveMenuReady } from './chatbot/liveMenu.js'
+
+// Starts loading our current menu from Wolt (the chat window calls this when it opens)
+export const prepareReplies = () => liveMenuReady()
 
 // "typing…" lasts a little longer for longer replies, like a person typing
 export const typingTime = (text) => Math.min(450 + text.length * 8, 1600)
@@ -27,6 +31,7 @@ async function sendLead(lead) {
 }
 
 export async function getReply({ text, quickReply, context = {} }) {
+  await liveMenuReady()
   const turn = conversationReply({ text, quickReply, context })
   if (turn.submit) return afterSubmit(turn, await sendLead(turn.submit))
   // A natural typing time before the reply shows

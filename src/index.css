@@ -599,7 +599,7 @@ a {
   .site-header__order,
   .site-header__toggle-bars,
   .site-header__toggle-bars::before {
-    transition: none !important;
+    transition: none;
   }
 }
 
@@ -5290,9 +5290,9 @@ img.review-card__avatar {
 @media (prefers-reduced-motion: reduce) {
   .chat-widget *,
   .chat-widget *::after {
-    transition-duration: 0s !important;
-    transition-delay: 0s !important;
-    animation: none !important;
+    transition-duration: 0s;
+    transition-delay: 0s;
+    animation: none;
   }
 }
 
@@ -6379,5 +6379,431 @@ img.review-card__avatar {
 @media (max-width: 640px) {
   .journal-blog__list {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.home-timeline__curve {
+  display: none;
+}
+
+/* Phones and tablets: sweeping curves like the large screens', each running in from one edge of the
+   screen through its dot, over the top of a photo and behind it. cqw: % of an item's width. */
+@media (max-width: 1023px) {
+  .home-timeline {
+    --pad: 20px; /* the section's side padding */
+    --free: 19.05cqw; /* beside an item that's 84% wide */
+  }
+
+  .home-timeline__list {
+    gap: 104px;
+    padding-top: 44px;
+  }
+
+  .home-timeline__item {
+    container-type: inline-size;
+  }
+
+  /* The box a curve is drawn in: the screen's width, from the space above the photo down into it */
+  .home-timeline__curve {
+    display: block;
+    position: absolute;
+    top: -76px;
+    left: calc(-1 * var(--free) - var(--pad));
+    width: calc(100cqw + var(--free) + 2 * var(--pad));
+    height: 150px;
+    pointer-events: none;
+  }
+
+  .home-timeline__item--2 .home-timeline__curve {
+    left: calc(-1 * var(--pad));
+  }
+
+  .home-timeline__curve svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .home-timeline__curve path {
+    fill: none;
+    stroke: #dcdad5;
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .home-timeline__dot {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    margin: -4.5px 0 0 -4.5px;
+    border-radius: 50%;
+    background: #3a3a3a;
+  }
+}
+
+/* Tablets: the photos are narrower (62%), so there's more free space beside them and the curves
+   can swing further */
+@media (min-width: 761px) and (max-width: 1023px) {
+  .home-timeline {
+    --pad: max(1.25rem, 5vw);
+    --free: 61.29cqw;
+  }
+
+  .home-timeline__list {
+    gap: 130px;
+    padding-top: 56px;
+  }
+
+  .home-timeline__curve {
+    top: -100px;
+    height: 220px;
+  }
+}
+
+/* Header: "Order now" in the bar, where the nav folds away behind the Menu button (Header.jsx).
+   Wolt asks for an order button that's always in view. Opens our Wolt ordering page. */
+.site-header__cta {
+  display: none;
+}
+
+@media (max-width: 1300px) {
+  .site-header__cta {
+    display: inline-flex;
+    align-items: center;
+    order: 2;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    font: 500 12px / 1 var(--font-heading);
+    letter-spacing: 0.12em;
+    text-decoration: none;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition:
+      background-color 0.15s,
+      color 0.15s;
+  }
+
+  .site-header__cta-short {
+    display: none;
+  }
+
+  .site-header__lang {
+    order: 2;
+  }
+}
+
+@media (hover: hover) and (max-width: 1300px) {
+  .site-header__cta:hover {
+    background: var(--bcc-cream);
+    color: var(--bar-dark);
+  }
+}
+
+/* Small phones: a shorter label and a smaller logo, so it all fits on one line */
+@media (max-width: 440px) {
+  .site-header__inner {
+    gap: 8px;
+  }
+
+  .wordmark img {
+    width: 88px;
+  }
+
+  .site-header__cta {
+    padding: 0 10px;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+
+  .site-header .lang-switch a {
+    padding: 7px 7px;
+  }
+
+  .site-header__cta-long {
+    display: none;
+  }
+
+  .site-header__cta-short {
+    display: inline;
+  }
+}
+
+@media (max-width: 350px) {
+  .site-header {
+    --header-pad-x: 14px;
+  }
+
+  .wordmark img {
+    width: 74px;
+  }
+
+  .site-header__cta {
+    padding: 0 8px;
+    font-size: 10px;
+  }
+
+  .site-header .lang-switch a {
+    padding: 7px 5px;
+  }
+}
+
+/* Wolt's floating "Order Now" button (the script in index.html; Wolt draws it in its own shadow
+   DOM, centred at the bottom, 20px up). Its outer box becomes the frame the button is placed in
+   (any transform does that): that way it rides up with the footer's bottom row like the chat button
+   (--dock-lift, set by ChatWidget.jsx), and on phones it moves left, clear of the chat button. It
+   hides while the chat or the menu is open. */
+#sf-floating-button-container {
+  position: fixed;
+  right: 0;
+  bottom: var(--dock-lift, 0px);
+  left: 0;
+  z-index: 40;
+  height: 0;
+  transform: translateZ(0);
+}
+
+html.chat-open #sf-floating-button-container,
+html.menu-open #sf-floating-button-container {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  /* Shifted left by half the chat button's space (56px wide, 16px from the edge, a gap), so it's
+     centred beside it; the frame is wider than the screen so the label never wraps */
+  #sf-floating-button-container {
+    right: -60px;
+    left: -60px;
+    transform: translateX(-44px);
+  }
+
+  /* No room for the chat button's "Chat with us" label beside Wolt's button on phones */
+  .chat-fab.is-labelled .chat-fab__label {
+    max-width: 0;
+    padding-left: 0;
+    opacity: 0;
+  }
+}
+
+/* Menu page: the menu from our Wolt ordering page (Menu.jsx), without prices. Dishes three to a
+   row on large screens, two on tablets, one on phones (photo beside the text). */
+.menu-page {
+  --menu-gutter: max(1.25rem, 5vw);
+  padding: clamp(40px, 6vw, 80px) var(--menu-gutter) clamp(72px, 9vw, 130px);
+  background: #fff;
+  color: #1c1c1c;
+}
+
+.menu-page__intro {
+  max-width: 760px;
+  margin-bottom: clamp(28px, 4vw, 48px);
+}
+
+.menu-page__intro h1 {
+  margin: 0 0 0.5em;
+  font: 500 clamp(2rem, 4vw, 3.4rem) / 1.05 var(--font-heading);
+}
+
+.menu-page__intro p {
+  margin: 0 0 20px;
+  color: #6f6a64;
+  font-size: clamp(16px, 1.4vw, 19px);
+  line-height: 1.45;
+}
+
+.menu-page__order {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: #1c1c1c;
+  color: #fff;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.15s;
+}
+
+.menu-page__status {
+  color: #6f6a64;
+}
+
+/* The categories as a row of links that scrolls sideways on narrow screens */
+.menu-page__jump {
+  display: flex;
+  gap: 8px;
+  margin: 0 calc(-1 * var(--menu-gutter)) clamp(32px, 4vw, 56px);
+  padding: 0 var(--menu-gutter) 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.menu-page__jump::-webkit-scrollbar {
+  display: none;
+}
+
+.menu-page__jump a {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #e3e0da;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.menu-category {
+  scroll-margin-top: 96px;
+  margin-bottom: clamp(48px, 6vw, 88px);
+}
+
+.menu-category h2 {
+  margin: 0 0 0.4em;
+  font: 500 clamp(1.4rem, 2.2vw, 2rem) / 1.15 var(--font-heading);
+}
+
+.menu-category__about {
+  max-width: 720px;
+  margin: 0 0 24px;
+  color: #6f6a64;
+  line-height: 1.45;
+}
+
+.menu-category__dishes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 2.6vw, 40px) clamp(16px, 2vw, 32px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-dish {
+  display: block;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.menu-dish__photo {
+  display: block;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #f0ede8;
+}
+
+.menu-dish__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.menu-dish__text {
+  display: block;
+  padding-top: 12px;
+}
+
+.menu-dish__name {
+  margin: 0;
+  font: 500 clamp(1.05rem, 1.35vw, 1.25rem) / 1.25 var(--font-heading);
+}
+
+.menu-dish__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.menu-dish__tag {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #eef3e8;
+  color: #3f5a2a;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.menu-dish__tag--out {
+  background: #f6e3e0;
+  color: #8d4641;
+}
+
+.menu-dish__about {
+  display: block;
+  margin-top: 8px;
+  color: #6f6a64;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.menu-page__end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin: 0;
+  font: 500 clamp(1.2rem, 1.8vw, 1.6rem) / 1.2 var(--font-heading);
+}
+
+@media (hover: hover) {
+  .menu-page__order:hover {
+    background: #8d4641;
+  }
+
+  .menu-page__jump a:hover {
+    border-color: #1c1c1c;
+  }
+
+  .menu-dish:hover .menu-dish__photo img {
+    transform: scale(1.04);
+  }
+
+  .menu-dish:hover .menu-dish__name {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .menu-category__dishes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Phones: photo beside the text, so the list stays easy to scan */
+@media (max-width: 640px) {
+  .menu-category__dishes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .menu-dish {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  .menu-dish__photo {
+    aspect-ratio: 1;
+  }
+
+  .menu-dish__text {
+    padding-top: 0;
+  }
+
+  .menu-dish__about {
+    font-size: 14px;
   }
 }

@@ -45,7 +45,7 @@ export const privacy = {
       {
         title: '5. Bestellungen und Lieferplattformen',
         blocks: [
-          'Wir nutzen die Lieferplattformen Wolt und Uber Eats. Bei Bestellungen erhalten wir je nach Bestellweg insbesondere Name, Kontaktdaten, Lieferanschrift, Bestellnummer, Speisen und Bestellhinweise. Wir verarbeiten diese zur Zubereitung, Abholung, Lieferung und Kundenbetreuung gemäß Art. 6 Abs. 1 lit. b DSGVO sowie zur Erfüllung gesetzlicher Pflichten gemäß lit. c. Die Daten stammen von Ihnen oder der jeweiligen Bestellplattform. Für deren eigene Verarbeitung gelten deren Datenschutzhinweise. Rollen und Speicherdauer: [zu bestätigen].',
+          'Online-Bestellungen nehmen wir über unsere eigene Bestellseite bei Wolt (Wolt Storefront, order.site) sowie über die Lieferplattformen Wolt und Uber Eats entgegen; Bestellung und Zahlung wickelt dabei Wolt bzw. Uber Eats ab. Bei Bestellungen erhalten wir je nach Bestellweg insbesondere Name, Kontaktdaten, Lieferanschrift, Bestellnummer, Speisen und Bestellhinweise. Wir verarbeiten diese zur Zubereitung, Abholung, Lieferung und Kundenbetreuung gemäß Art. 6 Abs. 1 lit. b DSGVO sowie zur Erfüllung gesetzlicher Pflichten gemäß lit. c. Die Daten stammen von Ihnen oder der jeweiligen Bestellplattform. Für deren eigene Verarbeitung gelten deren Datenschutzhinweise. Rollen und Speicherdauer: [zu bestätigen].',
         ],
       },
       {
@@ -69,7 +69,7 @@ export const privacy = {
       {
         title: '9. Cookies und externe Dienste',
         blocks: [
-          'Unbedingt erforderliche Zugriffe auf Endgeräte erfolgen nach § 25 Abs. 2 TDDDG; die anschließende Verarbeitung erfolgt nach der jeweils einschlägigen DSGVO-Rechtsgrundlage. Nicht erforderliche Cookies oder vergleichbare Technologien werden nur nach vorheriger Einwilligung gemäß § 25 Abs. 1 TDDDG und Art. 6 Abs. 1 lit. a DSGVO eingesetzt. Einwilligungen können jederzeit über die Cookie-Einstellungen widerrufen werden, sofern solche Dienste eingesetzt werden. Externe Links führen zu Angeboten anderer Verantwortlicher. Eingebettete Dienste werden gesondert erläutert. Eingesetzte Dienste: Google-Bewertungen (Google Places API), Google Maps, Instagram-Feed (Meta) und Medium (Blogbeiträge und Bilder). Zwecke, Rechtsgrundlagen und Laufzeiten: [zu bestätigen].',
+          'Unbedingt erforderliche Zugriffe auf Endgeräte erfolgen nach § 25 Abs. 2 TDDDG; die anschließende Verarbeitung erfolgt nach der jeweils einschlägigen DSGVO-Rechtsgrundlage. Nicht erforderliche Cookies oder vergleichbare Technologien werden nur nach vorheriger Einwilligung gemäß § 25 Abs. 1 TDDDG und Art. 6 Abs. 1 lit. a DSGVO eingesetzt. Einwilligungen können jederzeit über die Cookie-Einstellungen widerrufen werden, sofern solche Dienste eingesetzt werden. Externe Links führen zu Angeboten anderer Verantwortlicher. Eingebettete Dienste werden gesondert erläutert. Eingesetzte Dienste: Google-Bewertungen (Google Places API), Google Maps, Instagram-Feed (Meta), Medium (Blogbeiträge und Bilder) und Wolt Storefront (order.site). Der Bestell-Button von Wolt Storefront lädt beim Aufruf jeder Seite Programmcode und Einstellungen von Wolts Servern; dabei wird Ihre IP-Adresse an Wolt übermittelt. Schließen Sie Wolts Begrüßungsfenster, wird im Sitzungsspeicher Ihres Browsers vermerkt, dass es nicht erneut erscheinen soll. Bestellungen und Zahlungen über die Bestellseite wickelt Wolt ab. Zwecke, Rechtsgrundlagen und Laufzeiten: [zu bestätigen].',
         ],
       },
       {
@@ -149,7 +149,7 @@ export const privacy = {
       {
         title: '5. Orders and delivery platforms',
         blocks: [
-          'We use the delivery platforms Wolt and Uber Eats. Depending on the channel, we receive names, contact details, delivery addresses, order numbers, items and order notes. We process these for preparation, collection, delivery and customer support under Article 6(1)(b) GDPR and for legal obligations under (c). Data comes from you or the relevant ordering platform. Their own processing is covered by their respective privacy notices. Roles and retention: [to confirm].',
+          'We take online orders through our own ordering page on Wolt (Wolt Storefront, order.site) and through the delivery platforms Wolt and Uber Eats; Wolt or Uber Eats handles the order and payment. Depending on the channel, we receive names, contact details, delivery addresses, order numbers, items and order notes. We process these for preparation, collection, delivery and customer support under Article 6(1)(b) GDPR and for legal obligations under (c). Data comes from you or the relevant ordering platform. Their own processing is covered by their respective privacy notices. Roles and retention: [to confirm].',
         ],
       },
       {
@@ -173,7 +173,7 @@ export const privacy = {
       {
         title: '9. Cookies and external services',
         blocks: [
-          'Strictly necessary access to terminal equipment takes place under Section 25(2) TDDDG; subsequent processing relies on the applicable GDPR legal basis. Non-essential cookies or similar technologies are used only with prior consent under Section 25(1) TDDDG and Article 6(1)(a) GDPR. Consent can be withdrawn at any time through cookie settings if such services are used. External links lead to services of other controllers. Embedded services are described separately. Services in use: Google Reviews (Google Places API), Google Maps, Instagram feed (Meta) and Medium (blog posts and images). Purposes, legal bases and durations: [to confirm].',
+          'Strictly necessary access to terminal equipment takes place under Section 25(2) TDDDG; subsequent processing relies on the applicable GDPR legal basis. Non-essential cookies or similar technologies are used only with prior consent under Section 25(1) TDDDG and Article 6(1)(a) GDPR. Consent can be withdrawn at any time through cookie settings if such services are used. External links lead to services of other controllers. Embedded services are described separately. Services in use: Google Reviews (Google Places API), Google Maps, Instagram feed (Meta), Medium (blog posts and images) and Wolt Storefront (order.site). Wolt Storefront’s order button loads code and settings from Wolt’s servers on every page, which sends your IP address to Wolt. If you close Wolt’s welcome pop-up, your browser’s session storage notes that it shouldn’t appear again. Orders and payments through the ordering page are handled by Wolt. Purposes, legal bases and durations: [to confirm].',
         ],
       },
       {

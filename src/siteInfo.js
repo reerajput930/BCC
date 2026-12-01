@@ -54,14 +54,16 @@ export const siteInfo = {
     message: 'Hi Beyond Chai & Curry! I have a question.',
   },
 
-  // TO CONFIRM: all ways to order. The web shop is the one linked from the old website.
+  // BCC's own ordering page on Wolt (Wolt Storefront), in each language. Every "Order now" on the
+  // site opens it in a new tab. Prices live only there, so the site never shows any.
+  orderUrl: {
+    de: 'https://order.site/beyond-chai-and-curry/de/deu/stuttgart/restaurant/beyond-chai-and-curry-sf',
+    en: 'https://order.site/beyond-chai-and-curry/en/deu/stuttgart/restaurant/beyond-chai-and-curry-sf',
+  },
+  // The other way to order online
   orderLinks: {
-    webshop: 'https://www.beyondchaicurry-stuttgart.de/',
-    wolt:'https://wolt.com/de/deu/stuttgart/restaurant/beyond-chai-and-curry',
     uberEats: 'https://www.ubereats.com/de/store/beyond-chai-and-curry/eY_VoW9gSs2Ejc7Q9Xc1ew',
   },
-  // DEMO: the chat bot's order button opens Wolt's homepage until the client confirms the real link
-  chatOrderUrl: 'https://wolt.com/',
   // BCC on Google Maps (place ID ChIJBUr5SKjdmUcR376lW1yh-xw): all its reviews, and the form to
   // write one. The Reviews section on Home links to both.
   googleReviews:

@@ -1,6 +1,6 @@
 // The website chat's answers, worked out right here in the visitor's browser: no server, and the
 // messages never leave the visitor's device. From the answers in src/chatConfig.js and the dishes
-// in src/menu.js:
+// on our current Wolt menu (liveMenu.js; the printed one in src/menu.js until it's loaded):
 // 1. a message that is only small talk ("thanks!", "hi") gets a small-talk reply;
 // 2. a greeting in front of a question is answered together with the question;
 // 3. several questions in one message ("open on Sunday and do you deliver?") get an answer each;
@@ -12,7 +12,7 @@
 import { chatConfig } from '../chatConfig.js'
 import { pages } from '../i18n.js'
 import { closureNotice, openNowLine } from './hours.js'
-import { detectIntent, dishAnswer, dishesNamed, findDishes, intentIds } from './menuAnswers.js'
+import { detectIntent, dishAnswer, dishesNamed, findDishes, formerDishes, intentIds, liveTopic, shortName } from './menuAnswers.js'
 import { detectLanguage, similarWord, words } from './text.js'
 
 const answers = [...chatConfig.quickReplies, ...chatConfig.faqs]
@@ -29,8 +29,9 @@ const SURE_SCORE = 1 // answer straight away from this score…
 const SURE_MARGIN = 0.5 // …when the next best answer is at least this far behind
 const UNSURE_SCORE = 0.5 // below that: offer the closest answers as buttons
 
-// Answers about food, which a dish question already covers ("is the biryani vegan?")
-const foodTopics = new Set(['food', 'prices', 'vegetarian', 'allergies', 'spice', 'weekly'])
+// Answers about food, which a dish question already covers ("is the biryani vegan?"), and our
+// story, whose keyword "about" is in "tell me about the biryani"
+const foodTopics = new Set(['food', 'prices', 'vegetarian', 'allergies', 'spice', 'weekly', 'about'])
 // Words that point back to the dishes of the previous reply ("how much is it?")
 const backReferences = new Set(['it', 'its', 'this', 'that', 'these', 'those', 'they', 'them', 'es', 'das', 'dies', 'diese', 'dieser', 'dieses', 'davon'])
 
@@ -120,10 +121,10 @@ function answerMessage(text, lang, context) {
 
 function answerQuestion(text, lang, context) {
   const said = words(text)
-  const named = findDishes(text)
+  const named = findDishes(text, lang)
   const asked = detectIntent(text, named)
   const pointsBack = said.length <= 3 || said.some((word) => backReferences.has(word))
-  const dishes = named.length ? named : asked && pointsBack ? dishesNamed(context.dishes ?? []) : []
+  const dishes = named.length ? named : asked && pointsBack ? dishesNamed(context.dishes ?? [], lang) : []
   // "and the keema pav?" after "is the vada pav vegan?" asks the same thing again
   const asksAgain = /^\s*(?:and|und|also|auch|what about|how about|was ist mit)\b/iu.test(text)
   const intent = asked ?? (named.length && asksAgain ? (context.intent ?? null) : null)
@@ -146,6 +147,26 @@ function answerQuestion(text, lang, context) {
       result.context.topic = best.entry.id
     }
     return result
+  }
+
+  // A dish from the old printed menu that isn't on the current one
+  const former = formerDishes(text, lang)
+  if (former.length && !(verdict === 'sure' && best.hits && !foodTopics.has(best.entry.id))) {
+    const list = former.map((dish) => shortName(dish.name)).join(', ')
+    return {
+      sure: true,
+      key: `former: ${list}`,
+      replies: [
+        {
+          text:
+            lang === 'de'
+              ? `${list} steht gerade nicht auf unserer Karte. Hier sehen Sie, was es aktuell gibt:`
+              : `${list} isn’t on our menu right now. Here’s what we have at the moment:`,
+          link: linkFor({ label: { en: 'See the menu', de: 'Zur Speisekarte' }, page: 'menu' }, lang),
+        },
+      ],
+      context: {},
+    }
   }
 
   if (verdict === 'sure') {
@@ -218,13 +239,15 @@ function exampleOverlap(entry, content) {
 }
 
 function entryReply(entry, lang) {
-  let text = typeof entry.reply === 'function' ? entry.reply(lang) : pick(entry.reply[lang])
+  // The menu topics answer from our current Wolt menu once the chat has it
+  const current = liveTopic(entry.id, lang)
+  let text = current?.text ?? (typeof entry.reply === 'function' ? entry.reply(lang) : pick(entry.reply[lang]))
   if (entry.id === 'hours') text = [openNowLine(lang), text, closureNotice(lang)].filter(Boolean).join('\n\n')
   return {
     topic: entry.id,
     text,
-    link: linkFor(entry.link, lang),
-    handoff: entry.handoff || undefined,
+    link: linkFor(current ? (current.link ?? entry.link) : entry.link, lang),
+    handoff: (current ? current.handoff : entry.handoff) || undefined,
     suggestions: entry.related?.map((id) => ({ label: answerById.get(id).label[lang], topic: id })),
   }
 }
@@ -232,7 +255,8 @@ function entryReply(entry, lang) {
 // A page of this site in the visitor's language, or a link to another site
 function linkFor(link, lang) {
   if (!link) return undefined
-  const href = link.page ? pages[link.page][lang] + (link.hash ?? '') : link.href
+  // href: one address, or one per language ({ de, en })
+  const href = link.page ? pages[link.page][lang] + (link.hash ?? '') : (link.href?.[lang] ?? link.href)
   return href ? { label: link.label[lang], href } : undefined
 }
 
@@ -256,6 +280,8 @@ function cleanContext(context) {
   if (context.lang === 'en' || context.lang === 'de') clean.lang = context.lang
   if (answerById.has(context.topic)) clean.topic = context.topic
   if (intentIds.includes(context.intent)) clean.intent = context.intent
-  if (Array.isArray(context.dishes)) clean.dishes = dishesNamed(context.dishes.slice(0, 10)).map((dish) => dish.name)
+  if (Array.isArray(context.dishes)) {
+    clean.dishes = dishesNamed(context.dishes.slice(0, 10), clean.lang).map((dish) => dish.name)
+  }
   return clean
 }

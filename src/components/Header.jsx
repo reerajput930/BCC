@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { useLanguage, useT } from '../i18n.js'
+import { siteInfo } from '../siteInfo.js'
 import LanguageSwitch from './LanguageSwitch.jsx'
 import logo from '../assets/logo/logo.png'
 
@@ -58,7 +59,7 @@ function useScrollState() {
 
 export default function Header() {
   const { page } = useLanguage()
-  const { t, pathTo } = useT()
+  const { t, lang, pathTo } = useT()
   const { pathname } = useLocation()
   const { scrolled, hidden } = useScrollState()
   const toggleRef = useRef(null)
@@ -98,6 +99,14 @@ export default function Header() {
           {/* 555px wide, shown at 139px: sharp on every screen */}
           <img src={logo} width="139" height="45" alt="Beyond Chai & Curry" />
         </Link>
+        {/* Phones, tablets and small laptops: "Order now" stays in the bar while the rest of the
+            nav folds away (Wolt asks for an order button that's always in view) */}
+        <a className="site-header__cta" href={siteInfo.orderUrl[lang]} target="_blank" rel="noopener noreferrer">
+          <span className="site-header__cta-long">{t({ de: 'Jetzt bestellen', en: 'Order now' })}</span>
+          <span className="site-header__cta-short" aria-hidden="true">
+            {t({ de: 'Bestellen', en: 'Order' })}
+          </span>
+        </a>
         {/* Always visible, also on phones where the rest of the nav folds away */}
         <LanguageSwitch className="site-header__lang" />
         <button
@@ -124,14 +133,16 @@ export default function Header() {
               </li>
             ))}
           </ul>
-          <Link
-            to={`${pathTo('contact')}#order`}
+          <a
+            href={siteInfo.orderUrl[lang]}
+            target="_blank"
+            rel="noopener noreferrer"
             className="site-header__order"
             style={{ '--i': navItems.length }}
             onClick={closeMenu}
           >
             {t({ de: 'Jetzt bestellen', en: 'Order now' })}
-          </Link>
+          </a>
         </nav>
       </div>
     </header>

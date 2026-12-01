@@ -369,6 +369,14 @@ function WeeklySpecials() {
   )
 }
 
+// The timeline's curves on phones and tablets, one per photo, drawn in a 100 × 100 box that spans
+// the screen's width. dot: a point the curve passes through, on the side the photo leaves free.
+const smallCurves = [
+  { path: 'M0 100 C4 58 11 34 22 28 C45 16 74 22 100 62', dot: [22, 28] },
+  { path: 'M100 100 C96 62 89 38 77 32 C55 20 26 14 0 56', dot: [77, 32] },
+  { path: 'M0 96 C5 52 13 32 25 30 C50 24 74 46 100 18', dot: [25, 30] },
+]
+
 // A milestone's text: on its photo on large screens, under it on phones and tablets
 function MilestoneCaption({ milestone }) {
   const { t } = useT()
@@ -420,9 +428,9 @@ export default function Home() {
             <PinIcon />
             {siteInfo.address.city}
           </p>
-          <Link to={`${pathTo('contact')}#order`} className="hero__order">
+          <a href={siteInfo.orderUrl[lang]} target="_blank" rel="noopener noreferrer" className="hero__order">
             {t(hero.button)}
-          </Link>
+          </a>
         </div>
       </section>
 
@@ -458,7 +466,8 @@ export default function Home() {
               data-reveal="up"
               style={{ '--reveal-delay': `${i * 0.08}s` }}
             >
-              <Link className="home-menu__card" to={pathTo('menu')}>
+              {/* Each category opens our Wolt ordering page, where the dishes and prices are */}
+              <a className="home-menu__card" href={siteInfo.orderUrl[lang]} target="_blank" rel="noopener noreferrer">
                 <span className="home-menu__photo">
                   <img src={tile.image} width="640" height="887" alt="" loading="lazy" />
                   <h3 className="home-menu__name">{t(tile.title)}</h3>
@@ -469,13 +478,14 @@ export default function Home() {
                     →
                   </span>
                 </span>
-              </Link>
+              </a>
             </li>
           ))}
         </ul>
-        <Link className="home-menu__all" to={pathTo('menu')}>
+        {/* The full menu, with prices, is on Wolt */}
+        <a className="home-menu__all" href={siteInfo.orderUrl[lang]} target="_blank" rel="noopener noreferrer">
           {t({ de: 'Ganze Speisekarte', en: 'View Full Menu' })} <span aria-hidden="true">→</span>
-        </Link>
+        </a>
       </section>
 
       <RegionalFlavours />
@@ -530,6 +540,16 @@ export default function Home() {
                 style={{ '--reveal-delay': `${i * 0.12}s` }}
               >
                 <p className="home-timeline__year">({milestone.year ?? '12_34'})</p>
+                {/* Phones and tablets: a curve with its dot sweeps in above each photo */}
+                <span className="home-timeline__curve" aria-hidden="true">
+                  <svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+                    <path d={smallCurves[i].path} />
+                  </svg>
+                  <span
+                    className="home-timeline__dot"
+                    style={{ left: `${smallCurves[i].dot[0]}%`, top: `${smallCurves[i].dot[1]}%` }}
+                  />
+                </span>
                 <div className="home-timeline__photo">
                   <img src={kitchenRecipes} width="603" height="401" alt="" loading="lazy" />
                 </div>

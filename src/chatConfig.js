@@ -1,4 +1,4 @@
-import { dishes, menuSections } from './menu.js'
+import { dishes } from './menu.js'
 import { hoursLines, siteInfo } from './siteInfo.js'
 
 // What the website chat bot knows and says. The answers are picked in the visitor's browser
@@ -24,24 +24,11 @@ const { street, postcode } = siteInfo.address
 const fullAddress = `${street}, ${postcode} Stuttgart-Vaihingen`
 const phone = siteInfo.phone.display
 
-const euro = (price, lang) =>
-  lang === 'de' ? `${price.toFixed(2).replace('.', ',')} €` : `€${price.toFixed(2)}`
-
 const dishNames = (diet) =>
   dishes
     .filter((dish) => dish.diet === diet)
     .map((dish) => dish.name)
     .join(', ')
-
-// "Starters €5.00–6.50" for each menu section, from src/menu.js
-function priceRanges(lang) {
-  return menuSections.map((section) => {
-    const prices = dishes.filter((dish) => dish.section === section.id).map((dish) => dish.price)
-    const low = euro(Math.min(...prices), lang)
-    const high = euro(Math.max(...prices), lang)
-    return `• ${section.name}: ${low === high ? low : `${low}–${high}`}`
-  })
-}
 
 export const chatConfig = {
   welcome: {
@@ -147,8 +134,8 @@ export const chatConfig = {
       ],
       keywords: ['food', 'menu', 'dish', 'recommend', 'cuisine', 'regional', 'speisekarte', 'gericht', 'küche', 'empfehl'],
       reply: {
-        en: 'Regional Indian cooking from three kitchens: Goan (from Goa), Dakshin (South India) and Nawabi (rich, royal-style dishes) 🍛\n• Gourmet Teller – a plate with rice\n• Grand Thali – a full platter that changes every week\n• Street-food starters like Vada Pav\n• Biryani on Fridays\n• Lassis and Indian drinks\nAsk me about any dish – its price, allergens or what’s in it.',
-        de: 'Regionale indische Küche aus drei Regionen: Goan (aus Goa), Dakshin (Südindien) und Nawabi (reichhaltige, königliche Gerichte) 🍛\n• Gourmet Teller – ein Teller mit Reis\n• Grand Thali – eine große Platte, jede Woche neu\n• Streetfood-Vorspeisen wie Vada Pav\n• Biryani am Freitag\n• Lassis und indische Getränke\nFragen Sie mich nach jedem Gericht – Preis, Allergene oder Zutaten.',
+        en: 'Regional Indian cooking from three kitchens: Goan (from Goa), Dakshin (South India) and Nawabi (rich, royal-style dishes) 🍛\n• Gourmet Teller – a plate with rice\n• Grand Thali – a full platter that changes every week\n• Street-food starters like Vada Pav\n• Biryani on Fridays\n• Lassis and Indian drinks\nAsk me about any dish – its allergens or what’s in it.',
+        de: 'Regionale indische Küche aus drei Regionen: Goan (aus Goa), Dakshin (Südindien) und Nawabi (reichhaltige, königliche Gerichte) 🍛\n• Gourmet Teller – ein Teller mit Reis\n• Grand Thali – eine große Platte, jede Woche neu\n• Streetfood-Vorspeisen wie Vada Pav\n• Biryani am Freitag\n• Lassis und indische Getränke\nFragen Sie mich nach jedem Gericht – Allergene oder Zutaten.',
       },
       link: { label: { en: 'See the full menu', de: 'Zur Speisekarte' }, page: 'menu' },
       related: ['prices', 'vegetarian', 'weekly'],
@@ -173,7 +160,7 @@ export const chatConfig = {
         en: 'Hungry? 🛵 Order online for pickup or delivery. Checkout shows whether we deliver to your address, plus the fee, minimum order and timing.',
         de: 'Hunger? 🛵 Bestellen Sie online zur Abholung oder Lieferung. Beim Bestellen sehen Sie, ob wir an Ihre Adresse liefern, sowie Gebühr, Mindestbestellwert und Lieferzeit.',
       },
-      link: { label: { en: 'Order on Wolt', de: 'Bei Wolt bestellen' }, href: siteInfo.chatOrderUrl },
+      link: { label: { en: 'Order now', de: 'Jetzt bestellen' }, href: siteInfo.orderUrl },
       related: ['pickup', 'prices'],
     },
     {
@@ -303,7 +290,7 @@ export const chatConfig = {
         en: `Yes! Order online or call us on ${phone}, then pick it up at ${street} – you get 15% off when you collect it yourself 🥡`,
         de: `Ja! Bestellen Sie online oder telefonisch unter ${phone} und holen Sie in der ${street} ab – bei Selbstabholung bekommen Sie 15 % Rabatt 🥡`,
       },
-      link: { label: { en: 'Order on Wolt', de: 'Bei Wolt bestellen' }, href: siteInfo.chatOrderUrl },
+      link: { label: { en: 'Order now', de: 'Jetzt bestellen' }, href: siteInfo.orderUrl },
       related: ['hours', 'location'],
     },
     {
@@ -318,11 +305,12 @@ export const chatConfig = {
         'Wie teuer ist es bei euch?',
       ],
       keywords: ['price', 'cost', 'expensive', 'cheap', 'euro', 'preis', 'kost', 'teuer', 'günstig'],
-      reply: (lang) =>
-        lang === 'de'
-          ? `Unsere Preise:\n${priceRanges(lang).join('\n')}\nBei Selbstabholung sparen Sie 15 %.`
-          : `Our prices:\n${priceRanges(lang).join('\n')}\nPick up yourself and save 15%.`,
-      link: { label: { en: 'See the full menu', de: 'Zur Speisekarte' }, page: 'menu' },
+      // Prices live only on our Wolt ordering page, so the chat never quotes an old one
+      reply: {
+        en: 'You’ll find all our current prices on our ordering page – that way they’re always up to date. Pick up yourself and save 15%.',
+        de: 'Alle aktuellen Preise finden Sie auf unserer Bestellseite – so sind sie immer auf dem neuesten Stand. Bei Selbstabholung sparen Sie 15 %.',
+      },
+      link: { label: { en: 'Order now', de: 'Jetzt bestellen' }, href: siteInfo.orderUrl },
       related: ['pickup', 'food'],
     },
     {
